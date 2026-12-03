@@ -1,0 +1,34 @@
+# Competition Evidence Matrix
+
+Status: v0.4 core closed loop, 2026-12-03.
+
+| Requirement | Code | Test / experiment | Demo evidence | Status |
+|---|---|---|---|---|
+| Unified execution abstraction and lifecycle | `models.py`, `database.py`, `cli.py` | `tests/test_models.py`, `tests/test_database.py`, `tests/test_cli.py` | `agentctl submit/run` | Implemented |
+| DAG, dynamic readiness, and scheduling | `dag.py`, `scheduler.py`, `runtime.py` | `tests/test_dag.py`, `tests/test_scheduler.py`, `tests/test_runtime.py` | `agentctl run-all`, `demo` | Implemented |
+| Context reuse, compression, isolation | `context.py`, `database.py` | `tests/test_context.py`, experiment 3 | `demo` context stats | Implemented |
+| Single-Agent failure isolation and recovery | `runtime.py`, `worker.py`, `isolation.py` | `tests/test_runtime.py`, experiment 4 | `kill_at_step=3` recovery | Implemented on Windows; cgroup pending |
+| Agent-to-Agent communication | `ipc.py`, `database.py` | `tests/test_ipc.py` | mailbox trace events | Implemented |
+| Domestic OS and cgroup validation | `isolation.py`, `docs/ENV.md` | experiment 5 | pending Linux/openEuler run | Pending |
+| Complex multi-Agent application | `demo.py` | `tests/test_demo.py` | 8-task code-review demo | Implemented |
+| Main innovation: checkpoint recovery | `worker.py`, `runtime.py`, `database.py` | `tests/test_runtime.py`, experiment 4 | resume at step 2, checkpoint 4 | Implemented |
+| Auxiliary innovation: prefix affinity | `scheduler.py` | `tests/test_scheduler.py`, experiment 2 | `prefix_key="review"` in demo | Implemented |
+
+## Evidence paths
+
+- Tests: `tests/` (58 tests).
+- Trace: `runtime-trace.jsonl`, `demo-trace.jsonl`, or `--trace` output.
+- Experiments: `experiments/evidence/2026-12-03/continued/summary.csv` and
+  `experiments.jsonl`.
+- Interfaces: `docs/INTERFACES.md`.
+- Architecture: `docs/ARCHITECTURE.md`.
+
+## Honest gaps
+
+- cgroup v2 OOM isolation was not run on the Windows host. Experiment 5 is
+  recorded as skipped, not as a pass.
+- openEuler 24.03 LTS validation is still required.
+- The 10-12 minute demo video, final project report, and答辩 rehearsal are not
+  part of this code increment.
+- Scheduling numbers are single microbenchmark runs; repeat with seeds before
+  claiming a general performance improvement.

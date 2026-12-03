@@ -1,25 +1,27 @@
-# AgentRuntime Interfaces v0.2
+# AgentRuntime Interfaces v0.4
 
 Date: 2026-12-03
 
 ## 1. Scope
 
-Version 0.1 freezes only the single-task vertical slice:
+Version 0.4 implements the core closed loop:
 
 ```text
-PENDING -> READY -> RUNNING -> SUCCEEDED
-                           \-> FAILED
+submit -> DAG validation -> READY ordering -> independent Worker
+       -> step checkpoint / effect journal -> TASK_RESULT
+       -> SUCCEEDED | FAILED | BLOCKED
+       -> retry from last committed step after a crash
 ```
 
-The Runtime control plane is the only writer of task state. A Worker reads one
-Task, calls MockLLM, and emits one `TASK_RESULT`. It never updates task state.
+It also includes mailbox IPC, content-addressed context, a deterministic demo,
+and optional cgroup v2 isolation on Linux.
 
-This version does not define DAG scheduling, context storage, checkpoints, IPC,
-cgroup isolation, retries, or real LLM adapters.
+Not in scope: a required real LLM, web UI, Landlock, namespaces, distributed
+execution, and production message brokers.
 
-## 2. `AgentState`
+## 2. AgentState
 
-The string values are stable:
+Stable values:
 
 ```text
 PENDING, READY, RUNNING, SUCCEEDED, FAILED,
@@ -43,10 +45,9 @@ Allowed transitions:
 Same-state transitions are rejected. A rejected transition raises
 `InvalidTransition` and leaves the object unchanged.
 
-## 3. `Task`
+## 3. Task
 
-`Task` is a JSON-serializable Python dataclass. Required caller inputs are
-`app_id`, `role`, and a JSON object `payload`.
+`Task` is a JSON-serializable dataclass.
 
 | Field | Type | Default |
 |---|---|---|
@@ -72,38 +73,56 @@ task.to_dict() -> dict[str, object]
 Task.from_dict(data) -> Task
 ```
 
-`from_dict` rejects unknown fields, invalid JSON payloads, and invalid states.
-`deps`, `prefix_key`, and `context_id` are carried for interface compatibility
-but have no scheduling or context behavior in v0.1.
+`from_dict` rejects unknown fields, invalid payloads, and invalid states.
 
-## 4. `AgentControlBlock`
+## 4. Payload step schema
 
-The Agent Control Block mirrors the task identity and runtime execution
-metadata:
+A task may carry `payload.steps`, a non-empty list. If absent, the Worker runs
+one deterministic MockLLM step using `payload.prompt`.
 
-| Field | Type |
+LLM step:
+
+```json
+{"kind": "llm", "prompt": "review auth", "delay_seconds": 0}
+```
+
+Tool step:
+
+```json
+{"kind": "tool", "tool": "append", "args": {"text": "x", "suffix": "y"}}
+```
+
+Aggregate step (uses results of direct dependencies injected by Runtime):
+
+```json
+{"kind": "aggregate"}
+```
+
+Fault-injection fields at the payload top level:
+
+| Field | Meaning |
 |---|---|
-| `task_id` | string |
-| `app_id` | string |
-| `role` | string |
-| `state` | `AgentState` |
-| `pid` | integer or null |
-| `cgroup_path` | string or null |
-| `context_refs` | tuple of strings |
-| `mailbox_id` | string |
-| `priority` | integer |
-| `resource_request` | JSON object |
-| `retry_count` | integer |
-| `checkpoint_id` | string or null |
+| `kill_at_step` | kill the Worker before this 1-based step |
+| `crash_after_effect_step` | commit the tool effect, then crash before checkpoint |
+| `fail_at_step` | raise a deterministic failure at this 1-based step |
+
+Built-in tools: `upper`, `append`, `sum`, `allocate`.
+
+Fault injection is one-shot: Runtime strips it when scheduling a retry, so a
+recovered task can finish.
+
+## 5. AgentControlBlock
+
+The ACB mirrors task identity and runtime metadata: `task_id`, `app_id`, `role`,
+`state`, `pid`, `cgroup_path`, `context_refs`, `mailbox_id`, `priority`,
+`resource_request`, `retry_count`, `checkpoint_id`.
 
 `AgentControlBlock.from_task(task)` creates the block. `attach_worker(pid,
-cgroup_path=None)` records process metadata. The block uses the same transition
-validation as `Task`. Worker process creation, cgroup setup, and mailbox behavior
-are outside v0.1.
+cgroup_path=None)` records process metadata. It uses the same transition rules.
 
-## 5. `TaskResult`
+## 6. TaskResult
 
-Workers emit exactly one JSON object with:
+Workers emit exactly one JSON object on stdout:
 
 | Field | Type |
 |---|---|
@@ -116,70 +135,189 @@ Workers emit exactly one JSON object with:
 | `started_at` | ISO-8601 UTC string |
 | `finished_at` | ISO-8601 UTC string |
 
-`TaskResult.from_dict()` validates the envelope. A successful result must have a
-result object and no error. A failed result must have an error string.
+A successful result must have a result object and no error. A failed result
+must have an error string.
 
-## 6. Worker process protocol
+In checkpoint mode, the success `result` contains:
 
-Command:
+```json
+{
+  "text": "final text",
+  "steps_executed": 2,
+  "resumed_from": 2,
+  "replayed_effects": 1,
+  "checkpoint_step": 4
+}
+```
+
+## 7. Worker protocol
+
+One-shot mode:
 
 ```text
 python -m agentrt.worker
 ```
 
-Input: one Task JSON object on stdin.
+Input: one Task JSON object on stdin. Output: one `TASK_RESULT` on stdout. The
+default MockLLM payload returns `result.text == "hello"` and exit code 0.
 
-Success output: one `TASK_RESULT` JSON object on stdout with status `SUCCEEDED`,
-exit code 0, and `result.text == "hello"` for the default MockLLM payload.
+Checkpoint mode is selected by `AGENTRT_DB`:
 
-Expected task failure: one `TASK_RESULT` JSON object on stdout with status
-`FAILED` and a non-zero exit code.
+```text
+AGENTRT_DB=/path/runtime.db AGENTRT_TRACE=/path/trace.jsonl python -m agentrt.worker
+```
 
-Malformed input: a diagnostic on stderr and a non-zero exit code.
+The Worker reads the latest checkpoint for the task, executes only the remaining
+steps, writes a checkpoint after every committed step, and returns the same
+`TASK_RESULT` envelope. Diagnostics go to stderr; stdout is reserved for the
+envelope.
 
-Diagnostics never share stdout with the result envelope.
+## 8. DAG and Runtime
 
-## 7. `agentctl` CLI
+`Dag` validates:
+
+- duplicate task IDs,
+- missing dependencies,
+- self-dependencies,
+- cycles.
+
+`Dag.ready_tasks()` returns PENDING/BLOCKED tasks whose direct dependencies are
+all `SUCCEEDED`. `Dag.blocked_tasks()` returns tasks whose direct dependency is
+`FAILED`, `CANCELLED`, or `BLOCKED`.
+
+Runtime behavior:
+
+1. Validate the DAG before starting any Worker.
+2. Refresh READY/BLOCKED states.
+3. Dispatch READY tasks up to `max_running`.
+4. Start one independent Worker per task.
+5. Collect results, enforce timeout, and record trace events.
+6. On a crash/timeout, mark `FAILED`, then `RETRY_WAIT`, then `READY` if retries
+   remain. `checkpoint_step` is reloaded from the database before the retry.
+7. Propagate failure to transitive descendants as `BLOCKED`.
+8. Stop when no task is running, ready, pending, or blocked.
+
+`run-all` summary:
+
+```json
+{
+  "succeeded": 4,
+  "failed": 0,
+  "blocked": 0,
+  "cancelled": 0,
+  "total": 4,
+  "max_observed_running": 2,
+  "scheduler_mode": "critical"
+}
+```
+
+## 9. Scheduler order
+
+READY tasks are ordered by:
+
+1. critical-path rank, higher first (longest downstream chain),
+2. `prefix_key` equal to the current execution prefix,
+3. explicit priority, higher first,
+4. arrival order, then task ID as a stable tie-break.
+
+`agentctl run-all --scheduler fifo` switches to submission order for controlled
+comparison experiments.
+
+## 10. Mailbox IPC
+
+SQLite table `mailbox`:
+
+- `message_id` is a monotonic autoincrement ID.
+- `task_id` is the receiving task.
+- `acked=0` means pending.
+- `dedupe_key` is optional and unique; sending the same key returns the
+  existing message ID.
+- `receive_messages(task_id)` returns unacked messages in ID order.
+- `ack_message(message_id)` marks one message consumed.
+- Unacked messages survive a process restart.
+
+A Worker drains its mailbox at the start of a checkpointed run and acks after
+all steps succeed. A crash before ack leaves the messages available for the
+retry.
+
+## 11. Context store
+
+`ContextStore` uses content-addressed blocks:
+
+```text
+block_id = SHA-256(content)
+```
+
+- identical content is stored once;
+- blocks at or above 256 bytes are zlib-compressed when smaller;
+- `context_id` references an ordered list of block IDs;
+- `fork(parent, extra)` copies the reference list and appends new blocks;
+- child changes never mutate the parent;
+- statistics report logical bytes, physical bytes, block count, ref count,
+  dedup ratio, and compression ratio.
+
+## 12. Checkpoints and effect journal
+
+Tables:
+
+```text
+checkpoints(task_id, step, output_json, created_at)
+effects(effect_key, task_id, step, tool, args_hash, result_json, committed_at)
+```
+
+Rules:
+
+- A checkpoint is written only after a step completes.
+- `checkpoint_step` is the number of the last committed step.
+- A retry starts at `latest_checkpoint_step(task_id)`.
+- A tool step computes
+  `effect_key = SHA-256(task_id:step:tool:SHA-256(sorted args))`.
+- Before calling a tool, the Worker checks the journal. If the key exists, the
+  committed result is reused and `replayed_effects` increments.
+- After a successful tool call, the effect is committed before the checkpoint.
+  A crash between effect commit and checkpoint therefore cannot duplicate the
+  side effect.
+
+## 13. `agentctl`
 
 Global option:
 
 ```text
---db PATH    SQLite task store, default: agentrt.db
+--db PATH    SQLite database, default: agentrt.db
 ```
 
 Submit:
 
 ```text
-agentctl [--db PATH] submit --app-id APP --role ROLE [--payload JSON] [--task-id ID]
+agentctl [--db PATH] submit --app-id APP --role ROLE
+  [--payload JSON] [--task-id ID] [--dep ID]... [--priority N]
+  [--prefix-key KEY] [--context-id ID]
 ```
 
-The command inserts a `PENDING` task and prints:
-
-```json
-{"task": {...}}
-```
-
-If `--task-id` matches an existing task, submission is rejected with a non-zero
-exit code. The existing row is not overwritten.
-
-Run:
+Run one task:
 
 ```text
 agentctl [--db PATH] run TASK_ID [--timeout SECONDS]
 ```
 
-The command loads the task, advances `PENDING -> READY -> RUNNING`, starts an
-independent Worker process, validates the `TASK_RESULT`, and records either
-`SUCCEEDED` or `FAILED`. It prints:
+Run a DAG:
 
-```json
-{"task": {...}, "result": {...}, "error": null}
+```text
+agentctl [--db PATH] run-all [--max-running N] [--timeout SECONDS]
+  [--retries N] [--trace PATH] [--scheduler critical|fifo] [--isolation]
 ```
 
-Exit code is 0 only after a successful result is recorded.
+Status:
 
-Worker timeout, malformed output, missing output, and unexpected exit are
-converted into explicit failures. Those failures must not crash the Runtime.
+```text
+agentctl [--db PATH] status
+```
+
+Demo:
+
+```text
+agentctl [--db PATH] demo [--max-running N] [--trace PATH]
+```
 
 Cancel:
 
@@ -187,30 +325,27 @@ Cancel:
 agentctl [--db PATH] cancel TASK_ID
 ```
 
-`PENDING` and `READY` tasks can be cancelled explicitly. They move to
-`CANCELLED`, the error field records `task cancelled by user`, and the command
-returns exit code 0. Terminal tasks cannot be cancelled.
+Only `PENDING` and `READY` tasks can be cancelled. `run` and `run-all` return 0
+only when all executed tasks are `SUCCEEDED`.
 
-During `run`, a user interrupt moves the task from `RUNNING` to `CANCELLED` and
-records a cancellation error.
+## 14. Persistence boundary
 
-## 8. Minimal persistence boundary
+SQLite tables:
 
-`TaskStore` is the v0.1 SQLite adapter. It has these operations:
-
-```python
-TaskStore(path)
-store.create(task)
-store.save(task)
-store.get(task_id)
-store.set_result(task_id, result, error=None)
-store.get_record(task_id)
+```text
+tasks, mailbox, checkpoints, effects, context_blocks, context_refs
 ```
 
-`create()` inserts a new task and raises `DuplicateTaskError` for an existing
-task ID. `save()` updates a task snapshot and is reserved for Runtime state
-transitions.
+Only the task snapshot, final result object, failure reason, update time,
+mailbox messages, checkpoints, effects, and context blocks are stored.
 
-Only the task snapshot, final result object, failure reason, and update time are
-stored. No DAG edges, mailbox, effect journal, or checkpoint tables exist in
-v0.2.
+## 15. Invariants
+
+- Only the Runtime control plane writes task state.
+- A Worker writes checkpoints and effects, never task state.
+- A checkpoint is committed at a step boundary, never inside an LLM call.
+- A DAG is validated before any Worker starts.
+- A Worker result is accepted only when its `task_id` matches and its envelope
+  is valid.
+- A failed task blocks its descendants; unrelated branches continue.
+- All experiment numbers must come from real JSONL, CSV, or terminal output.

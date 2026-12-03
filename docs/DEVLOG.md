@@ -170,3 +170,63 @@ later national-OS stage; VMware is the confirmed VM route.
 
 Do not start DAG work automatically. First review this slice and confirm that the
 v0.1 command and result envelopes are acceptable to both team members.
+
+## 2026-12-03 - Core closed loop: DAG, IPC, context, checkpoint
+
+Implemented beyond the v0.1 single-task slice:
+
+- DAG validation with duplicate, missing, self, and cycle checks
+- critical-path ranks plus prefix affinity, priority, and arrival ordering
+- concurrent Runtime with `max_running`, per-task timeout, and retry
+- transitive BLOCKED propagation for failed dependencies
+- SQLite mailbox with monotonic IDs, ack, unacked replay, and dedupe keys
+- content-addressed context blocks with zlib and cheap forks
+- step-level checkpoints and an effect journal with one-shot crash injection
+- JSONL trace for runtime, Worker, recovery, and success/failure events
+- `agentctl run-all`, `status`, `--dep`, `--priority`, `--prefix-key`,
+  `--context-id`, and `--scheduler`
+- deterministic code-review demo with 8 tasks and shared forked context
+- optional cgroup v2 hook for Linux
+- 58 tests covering models, DAG, scheduler, IPC, context, checkpoint, effect
+  replay, timeout, failure propagation, CLI, and demo
+
+Verification:
+
+```text
+python -m unittest discover -s tests -v
+Ran 58 tests in 9.579s
+OK
+```
+
+The run used a workspace-local temporary-directory wrapper because the Windows
+sandbox denies `TemporaryDirectory` cleanup and 0700 directory access; the
+wrapper is only a local test harness, not part of the package.
+
+Experiment results (real output, `experiments/evidence/2026-12-03/continued/`):
+
+```text
+serial 6 tasks:      1.1510 s (max_running=1)
+concurrent 6 tasks:  0.3409 s (max_running=4)
+FIFO first started:  short-1
+critical first:      chain-a
+FIFO makespan:       1.1126 s
+critical makespan:   0.9589 s
+context logical:     71046 bytes
+context physical:    385 bytes
+context dedup:       184.5351x
+checkpoint retry:    1
+resumed_from:        2
+steps_executed:      2
+checkpoint_step:     4
+cgroup OOM:          skipped (cgroup v2 unavailable on Windows)
+```
+
+The critical-path microbenchmark changed the start order as designed and was
+faster in this single run. These are single microbenchmark runs, not a
+statistical claim; the raw JSONL and CSV are kept so the numbers can be rerun
+and checked.
+
+Next: run the cgroup/OOM and openEuler validation on Linux, then record the
+10-12 minute demo video and finish the evidence matrix. The v0.4 checkpoints,
+effect journal, and context fork behavior are runnable on Windows.
+

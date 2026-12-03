@@ -66,3 +66,32 @@ Raw first-stage evidence is stored in:
 experiments/evidence/2026-12-03/first-stage/
 experiments/evidence/2026-12-03/kali-linux/
 ```
+
+## Continued implementation run (2026-12-03, Windows)
+
+```text
+Python: 3.11.18
+SQLite: 3.53.1
+OS: Windows 11 Home, build 26200
+Runtime: AegisRT v0.4.0
+Tests: 58 passed
+DAG concurrency: max_running=4 observed
+Checkpoint: kill at step 3, resume at step 2, checkpoint 4
+Effect journal: duplicate tool execution avoided on replay
+Context: 71046 logical bytes / 385 physical bytes / 184.5x dedup
+cgroup v2: unavailable on this Windows host
+openEuler: still pending
+```
+
+The local test runner uses ordinary workspace directories because the Windows
+sandbox denies access to Python's 0700 `TemporaryDirectory` directories. This is
+a host-environment workaround, not a package requirement.
+
+Continued evidence:
+
+```text
+experiments/evidence/2026-12-03/continued/summary.csv
+experiments/evidence/2026-12-03/continued/experiments.jsonl
+experiments/evidence/2026-12-03/continued/SUMMARY.md
+```
+
