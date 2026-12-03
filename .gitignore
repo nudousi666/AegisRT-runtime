@@ -4,7 +4,12 @@ __pycache__/
 *.egg-info/
 *.sqlite3
 *.db
+*.db-wal
+*.db-shm
 .coverage
 .pytest_cache/
 .agentrt/
 runtime.db
+.tmp-tests/
+runtime-trace.jsonl
+demo-trace.jsonl
