@@ -1,0 +1,11 @@
+usage: agentctl [-h] [--db DB] {submit,run,cancel} ...
+
+positional arguments:
+  {submit,run,cancel}
+    submit             submit one PENDING task
+    run                run one submitted task
+    cancel             cancel a pending task
+
+options:
+  -h, --help           show this help message and exit
+  --db DB              SQLite task store path

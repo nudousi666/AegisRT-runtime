@@ -2,11 +2,33 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from agentrt.database import TaskStore
+from agentrt.database import DuplicateTaskError, TaskStore
 from agentrt.models import AgentState, Task
 
 
 class TaskStoreTests(unittest.TestCase):
+    def test_create_rejects_duplicate_task_id(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            with TaskStore(Path(temp_dir) / "runtime.db") as store:
+                first = Task(
+                    task_id="duplicate-1",
+                    app_id="demo",
+                    role="MockAgent",
+                    payload={"prompt": "first"},
+                )
+                second = Task(
+                    task_id="duplicate-1",
+                    app_id="demo",
+                    role="MockAgent",
+                    payload={"prompt": "second"},
+                )
+                store.create(first)
+
+                with self.assertRaises(DuplicateTaskError):
+                    store.create(second)
+
+                self.assertEqual(store.get("duplicate-1"), first)
+
     def test_task_survives_a_new_store_instance(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             db_path = Path(temp_dir) / "runtime.db"

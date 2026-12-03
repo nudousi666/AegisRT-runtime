@@ -11,6 +11,10 @@ from typing import Any
 from agentrt.models import Task, utc_now
 
 
+class DuplicateTaskError(ValueError):
+    """Raised when a submission reuses an existing task ID."""
+
+
 @dataclass(frozen=True, slots=True)
 class TaskRecord:
     task: Task
@@ -51,6 +55,23 @@ class TaskStore:
 
     def __exit__(self, *_exc_info: object) -> None:
         self.close()
+
+    def create(self, task: Task) -> None:
+        task_json = json.dumps(task.to_dict(), ensure_ascii=False, separators=(",", ":"))
+        try:
+            self._connection.execute(
+                """
+                INSERT INTO tasks (task_id, task_json, updated_at)
+                VALUES (?, ?, ?)
+                """,
+                (task.task_id, task_json, utc_now()),
+            )
+        except sqlite3.IntegrityError as exc:
+            self._connection.rollback()
+            raise DuplicateTaskError(
+                f"task already exists: {task.task_id}"
+            ) from exc
+        self._connection.commit()
 
     def save(self, task: Task) -> None:
         task_json = json.dumps(task.to_dict(), ensure_ascii=False, separators=(",", ":"))

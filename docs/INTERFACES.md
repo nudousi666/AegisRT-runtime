@@ -1,6 +1,6 @@
-# AgentRuntime Interfaces v0.1
+# AgentRuntime Interfaces v0.2
 
-Date: 2026-12-02
+Date: 2026-12-03
 
 ## 1. Scope
 
@@ -150,7 +150,7 @@ Global option:
 Submit:
 
 ```text
-agentctl [--db PATH] submit --app-id APP --role ROLE [--payload JSON]
+agentctl [--db PATH] submit --app-id APP --role ROLE [--payload JSON] [--task-id ID]
 ```
 
 The command inserts a `PENDING` task and prints:
@@ -158,6 +158,9 @@ The command inserts a `PENDING` task and prints:
 ```json
 {"task": {...}}
 ```
+
+If `--task-id` matches an existing task, submission is rejected with a non-zero
+exit code. The existing row is not overwritten.
 
 Run:
 
@@ -178,18 +181,36 @@ Exit code is 0 only after a successful result is recorded.
 Worker timeout, malformed output, missing output, and unexpected exit are
 converted into explicit failures. Those failures must not crash the Runtime.
 
+Cancel:
+
+```text
+agentctl [--db PATH] cancel TASK_ID
+```
+
+`PENDING` and `READY` tasks can be cancelled explicitly. They move to
+`CANCELLED`, the error field records `task cancelled by user`, and the command
+returns exit code 0. Terminal tasks cannot be cancelled.
+
+During `run`, a user interrupt moves the task from `RUNNING` to `CANCELLED` and
+records a cancellation error.
+
 ## 8. Minimal persistence boundary
 
 `TaskStore` is the v0.1 SQLite adapter. It has these operations:
 
 ```python
 TaskStore(path)
+store.create(task)
 store.save(task)
 store.get(task_id)
 store.set_result(task_id, result, error=None)
 store.get_record(task_id)
 ```
 
+`create()` inserts a new task and raises `DuplicateTaskError` for an existing
+task ID. `save()` updates a task snapshot and is reserved for Runtime state
+transitions.
+
 Only the task snapshot, final result object, failure reason, and update time are
 stored. No DAG edges, mailbox, effect journal, or checkpoint tables exist in
-v0.1.
+v0.2.

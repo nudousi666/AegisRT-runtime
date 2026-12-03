@@ -4,8 +4,9 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
-from agentrt.cli import run_task
+from agentrt.cli import cancel_task, run_task
 from agentrt.database import TaskStore
 from agentrt.models import AgentState, Task
 
@@ -64,6 +65,106 @@ class AgentctlTests(unittest.TestCase):
 
         self.assertNotEqual(completed.returncode, 0)
         self.assertIn("not found", completed.stderr.lower())
+
+    def test_duplicate_submission_keeps_the_first_task(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            db_path = str(Path(temp_dir) / "runtime.db")
+            first = self.run_agentctl(
+                "--db",
+                db_path,
+                "submit",
+                "--task-id",
+                "same-task",
+                "--app-id",
+                "demo",
+                "--role",
+                "MockAgent",
+                "--payload",
+                '{"prompt":"first"}',
+            )
+            second = self.run_agentctl(
+                "--db",
+                db_path,
+                "submit",
+                "--task-id",
+                "same-task",
+                "--app-id",
+                "demo",
+                "--role",
+                "MockAgent",
+                "--payload",
+                '{"prompt":"second"}',
+            )
+            with TaskStore(Path(temp_dir) / "runtime.db") as store:
+                persisted = store.get("same-task")
+
+        self.assertEqual(first.returncode, 0, first.stderr)
+        self.assertNotEqual(second.returncode, 0)
+        self.assertIn("already exists", second.stderr.lower())
+        self.assertEqual(persisted.payload, {"prompt": "first"})
+
+    def test_cancel_pending_task(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            db_path = str(Path(temp_dir) / "runtime.db")
+            submitted = self.run_agentctl(
+                "--db",
+                db_path,
+                "submit",
+                "--task-id",
+                "cancel-me",
+                "--app-id",
+                "demo",
+                "--role",
+                "MockAgent",
+            )
+            cancelled = self.run_agentctl(
+                "--db",
+                db_path,
+                "cancel",
+                "cancel-me",
+            )
+            output = json.loads(cancelled.stdout)
+
+        self.assertEqual(submitted.returncode, 0, submitted.stderr)
+        self.assertEqual(cancelled.returncode, 0, cancelled.stderr)
+        self.assertEqual(output["task"]["state"], "CANCELLED")
+        self.assertIn("cancelled", output["error"])
+
+    def test_completed_task_cannot_be_cancelled(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            with TaskStore(Path(temp_dir) / "runtime.db") as store:
+                task = Task(
+                    task_id="already-done",
+                    app_id="demo",
+                    role="MockAgent",
+                    payload={"prompt": "hello"},
+                    state=AgentState.SUCCEEDED,
+                )
+                store.save(task)
+
+                with self.assertRaises(ValueError):
+                    cancel_task(store, task.task_id)
+
+    def test_interrupted_worker_becomes_cancelled(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            with TaskStore(Path(temp_dir) / "runtime.db") as store:
+                task = Task(
+                    task_id="interrupt",
+                    app_id="demo",
+                    role="MockAgent",
+                    payload={"prompt": "hello"},
+                )
+                store.save(task)
+
+                with mock.patch(
+                    "agentrt.cli.subprocess.run",
+                    side_effect=KeyboardInterrupt,
+                ):
+                    result_task = run_task(store, task.task_id)
+                record = store.get_record(task.task_id)
+
+        self.assertEqual(result_task.state, AgentState.CANCELLED)
+        self.assertIn("cancelled", record.error)
 
     def test_worker_without_result_becomes_failed(self):
         with tempfile.TemporaryDirectory() as temp_dir:

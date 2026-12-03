@@ -1,5 +1,37 @@
 # Development Log
 
+## 2026-12-03 - First-stage hardening and evidence
+
+Completed:
+
+- duplicate task IDs now fail without overwriting the first task
+- `agentctl cancel` cancels pending or ready tasks
+- user interruption during `run` records `CANCELLED`
+- added reproducible evidence capture under `experiments/evidence/2026-12-03/`
+- captured real test stdout/stderr, CLI output, command exit codes, Worker PID,
+  environment values, and JSONL command events
+- captured a GUI screenshot of the generated first-stage evidence summary
+- enabled WSL and VirtualMachinePlatform Windows features without automatic
+  restart
+
+Verification:
+
+```text
+python -m unittest tests.test_database tests.test_cli -v
+Ran 13 tests
+OK
+
+python scripts/capture_first_stage_evidence.py
+Ran 31 tests
+evidence_exit=0
+```
+
+Outstanding:
+
+- Windows requires a restart before Ubuntu can be installed
+- cgroup v2 and Linux versions must be checked after Ubuntu is available
+- openEuler 24.03 LTS VM/cloud validation is not yet available
+
 ## 2026-12-03 - A1-1 repository skeleton
 
 The first A planning-table task requires a public repository, the agreed
@@ -118,9 +150,9 @@ also asserts that this PID differs from the Runtime test process PID.
 
 ### Blocker
 
-OpenEuler and cgroup validation are not part of this slice and remain pending for
-their scheduled stage. There is no blocker to accepting the Windows single-task
-closure.
+OpenEuler and cgroup validation remain pending for their scheduled stage. They
+are not part of the Windows single-task behavior, but they are required before
+the full first-stage Linux environment precheck can be marked complete.
 
 ### Next gate
 

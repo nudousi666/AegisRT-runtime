@@ -36,6 +36,14 @@ def _mark_failed(store: TaskStore, task: Task, error: str) -> Task:
     return task
 
 
+def _mark_cancelled(store: TaskStore, task: Task, error: str) -> Task:
+    if task.state == AgentState.RUNNING:
+        task.transition_to(AgentState.CANCELLED)
+    store.save(task)
+    store.set_result(task.task_id, None, error)
+    return task
+
+
 def _parse_worker_result(
     *,
     task_id: str,
@@ -114,6 +122,8 @@ def run_task(
             task,
             f"worker timed out after {timeout_seconds:g} seconds",
         )
+    except KeyboardInterrupt:
+        return _mark_cancelled(store, task, "task cancelled by user")
     except OSError as exc:
         return _mark_failed(store, task, f"worker could not start: {exc}")
 
@@ -136,6 +146,18 @@ def run_task(
     return task
 
 
+def cancel_task(store: TaskStore, task_id: str) -> Task:
+    task = store.get(task_id)
+    if task is None:
+        raise KeyError(f"task not found: {task_id}")
+    if task.state not in {AgentState.PENDING, AgentState.READY}:
+        raise ValueError(f"task {task_id} cannot be cancelled from {task.state.value}")
+    task.transition_to(AgentState.CANCELLED)
+    store.save(task)
+    store.set_result(task.task_id, None, "task cancelled by user")
+    return task
+
+
 def _json_object(value: str) -> dict[str, Any]:
     try:
         parsed: Any = json.loads(value)
@@ -155,10 +177,14 @@ def build_parser() -> argparse.ArgumentParser:
     submit.add_argument("--app-id", required=True)
     submit.add_argument("--role", required=True)
     submit.add_argument("--payload", type=_json_object, default={})
+    submit.add_argument("--task-id", default=None)
 
     run = subparsers.add_parser("run", help="run one submitted task")
     run.add_argument("task_id")
     run.add_argument("--timeout", type=float, default=30.0)
+
+    cancel = subparsers.add_parser("cancel", help="cancel a pending task")
+    cancel.add_argument("task_id")
     return parser
 
 
@@ -167,20 +193,28 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         with TaskStore(args.db) as store:
             if args.command == "submit":
+                task_values = {
+                    "app_id": args.app_id,
+                    "role": args.role,
+                    "payload": args.payload,
+                }
+                if args.task_id is not None:
+                    task_values["task_id"] = args.task_id
                 task = Task(
-                    app_id=args.app_id,
-                    role=args.role,
-                    payload=args.payload,
+                    **task_values,
                 )
-                store.save(task)
+                store.create(task)
                 print(json.dumps({"task": task.to_dict()}, ensure_ascii=False))
                 return 0
 
-            task = run_task(
-                store,
-                args.task_id,
-                timeout_seconds=args.timeout,
-            )
+            if args.command == "cancel":
+                task = cancel_task(store, args.task_id)
+            else:
+                task = run_task(
+                    store,
+                    args.task_id,
+                    timeout_seconds=args.timeout,
+                )
             record = store.get_record(task.task_id)
     except (KeyError, ValueError) as exc:
         print(f"agentctl: {exc}", file=sys.stderr)
@@ -193,6 +227,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         "error": record.error,
     }
     print(json.dumps(payload, ensure_ascii=False))
+    if args.command == "cancel":
+        return 0 if task.state == AgentState.CANCELLED else 1
     return 0 if task.state == AgentState.SUCCEEDED else 1
 
 

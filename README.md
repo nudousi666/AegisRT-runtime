@@ -42,6 +42,8 @@ uv venv --python 3.11 .venv
   --app-id demo --role MockAgent --payload '{"prompt":"hello"}'
 
 .\.venv\Scripts\agentctl.exe --db runtime.db run <TASK_ID>
+
+.\.venv\Scripts\agentctl.exe --db runtime.db cancel <TASK_ID>
 ```
 
 The interfaces are specified in `docs/INTERFACES.md`.
