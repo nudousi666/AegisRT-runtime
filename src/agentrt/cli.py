@@ -1,4 +1,4 @@
-"""Minimal ``agentctl`` command for submitting and running one task."""
+"""``agentctl``: submit, run, run-all, status, and cancel tasks."""
 
 from __future__ import annotations
 
@@ -11,7 +11,10 @@ from pathlib import Path
 from typing import Any, Sequence
 
 from agentrt.database import TaskStore
+from agentrt.demo import run_demo
+from agentrt.isolation import CgroupIsolation
 from agentrt.models import AgentState, Task, TaskResult
+from agentrt.runtime import Runtime
 
 
 def _default_worker_command() -> list[str]:
@@ -158,6 +161,34 @@ def cancel_task(store: TaskStore, task_id: str) -> Task:
     return task
 
 
+def status_snapshot(store: TaskStore) -> dict[str, Any]:
+    tasks = store.list_tasks()
+    states: dict[str, int] = {}
+    for task in tasks:
+        states[task.state.value] = states.get(task.state.value, 0) + 1
+    ready = [task.task_id for task in tasks if task.state == AgentState.READY]
+    running = [task.task_id for task in tasks if task.state == AgentState.RUNNING]
+    blocked = []
+    for task in tasks:
+        if task.state != AgentState.BLOCKED:
+            continue
+        record = store.get_record(task.task_id)
+        blocked.append(
+            {
+                "task_id": task.task_id,
+                "deps": list(task.deps),
+                "error": record.error if record is not None else None,
+            }
+        )
+    return {
+        "total": len(tasks),
+        "states": states,
+        "ready": ready,
+        "running": running,
+        "blocked": blocked,
+    }
+
+
 def _json_object(value: str) -> dict[str, Any]:
     try:
         parsed: Any = json.loads(value)
@@ -178,10 +209,34 @@ def build_parser() -> argparse.ArgumentParser:
     submit.add_argument("--role", required=True)
     submit.add_argument("--payload", type=_json_object, default={})
     submit.add_argument("--task-id", default=None)
+    submit.add_argument("--dep", action="append", default=[])
+    submit.add_argument("--priority", type=int, default=0)
+    submit.add_argument("--prefix-key", default=None)
+    submit.add_argument("--context-id", default=None)
 
     run = subparsers.add_parser("run", help="run one submitted task")
     run.add_argument("task_id")
     run.add_argument("--timeout", type=float, default=30.0)
+
+    run_all = subparsers.add_parser("run-all", help="run a DAG concurrently")
+    run_all.add_argument("--max-running", type=int, default=4)
+    run_all.add_argument("--timeout", type=float, default=30.0)
+    run_all.add_argument("--retries", type=int, default=1)
+    run_all.add_argument("--trace", default="runtime-trace.jsonl")
+    run_all.add_argument("--isolation", action="store_true")
+    run_all.add_argument(
+        "--scheduler",
+        choices=("critical", "fifo"),
+        default="critical",
+        help="READY ordering: critical path (default) or FIFO",
+    )
+
+    status = subparsers.add_parser("status", help="show task states and blocked tasks")
+    status.add_argument("--json", action="store_true", help="JSON output (default)")
+
+    demo = subparsers.add_parser("demo", help="run the deterministic code-review demo")
+    demo.add_argument("--max-running", type=int, default=4)
+    demo.add_argument("--trace", default="demo-trace.jsonl")
 
     cancel = subparsers.add_parser("cancel", help="cancel a pending task")
     cancel.add_argument("task_id")
@@ -197,15 +252,52 @@ def main(argv: Sequence[str] | None = None) -> int:
                     "app_id": args.app_id,
                     "role": args.role,
                     "payload": args.payload,
+                    "deps": tuple(args.dep),
+                    "priority": args.priority,
+                    "prefix_key": args.prefix_key,
+                    "context_id": args.context_id,
                 }
                 if args.task_id is not None:
                     task_values["task_id"] = args.task_id
-                task = Task(
-                    **task_values,
-                )
+                task = Task(**task_values)
                 store.create(task)
                 print(json.dumps({"task": task.to_dict()}, ensure_ascii=False))
                 return 0
+
+            if args.command == "status":
+                print(json.dumps(status_snapshot(store), ensure_ascii=False))
+                return 0
+
+            if args.command == "demo":
+                payload = run_demo(
+                    store,
+                    max_running=args.max_running,
+                    trace_path=args.trace,
+                )
+                print(json.dumps(payload, ensure_ascii=False))
+                summary = payload["summary"]
+                return 0 if summary["failed"] == 0 and summary["blocked"] == 0 else 1
+
+            if args.command == "run-all":
+                isolation = CgroupIsolation() if args.isolation else None
+                runtime = Runtime(
+                    store,
+                    max_running=args.max_running,
+                    timeout_seconds=args.timeout,
+                    max_retries=args.retries,
+                    trace_path=args.trace,
+                    isolation=isolation,
+                    scheduler_mode=args.scheduler,
+                )
+                summary = runtime.run_all()
+                tasks = store.list_tasks()
+                payload = {
+                    "summary": summary,
+                    "tasks": [task.to_dict() for task in tasks],
+                    "trace": args.trace,
+                }
+                print(json.dumps(payload, ensure_ascii=False))
+                return 0 if summary["failed"] == 0 and summary["blocked"] == 0 else 1
 
             if args.command == "cancel":
                 task = cancel_task(store, args.task_id)
