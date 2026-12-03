@@ -1,0 +1,19 @@
+{"experiment": "exp1_makespan", "variant": "serial", "metric": "makespan", "value": 1.151, "unit": "s", "note": "succeeded=6"}
+{"experiment": "exp1_makespan", "variant": "serial", "metric": "max_observed_running", "value": 1, "unit": "tasks", "note": ""}
+{"experiment": "exp1_makespan", "variant": "concurrent", "metric": "makespan", "value": 0.3409, "unit": "s", "note": "succeeded=6"}
+{"experiment": "exp1_makespan", "variant": "concurrent", "metric": "max_observed_running", "value": 4, "unit": "tasks", "note": ""}
+{"experiment": "exp2_scheduler", "variant": "fifo", "metric": "makespan", "value": 1.1126, "unit": "s", "note": "succeeded=6"}
+{"experiment": "exp2_scheduler", "variant": "fifo", "metric": "first_started", "value": "short-1", "unit": "task_id", "note": ""}
+{"experiment": "exp2_scheduler", "variant": "critical", "metric": "makespan", "value": 0.9589, "unit": "s", "note": "succeeded=6"}
+{"experiment": "exp2_scheduler", "variant": "critical", "metric": "first_started", "value": "chain-a", "unit": "task_id", "note": ""}
+{"experiment": "exp3_context", "variant": "16_agents", "metric": "logical_bytes", "value": 71046, "unit": "bytes", "note": ""}
+{"experiment": "exp3_context", "variant": "16_agents", "metric": "physical_bytes", "value": 385, "unit": "bytes", "note": ""}
+{"experiment": "exp3_context", "variant": "16_agents", "metric": "dedup_ratio", "value": 184.5351, "unit": "ratio", "note": ""}
+{"experiment": "exp3_context", "variant": "16_agents", "metric": "block_count", "value": 17, "unit": "blocks", "note": ""}
+{"experiment": "exp3_context", "variant": "16_agents", "metric": "ref_count", "value": 33, "unit": "refs", "note": ""}
+{"experiment": "exp4_checkpoint", "variant": "kill_step_3", "metric": "succeeded", "value": 1, "unit": "tasks", "note": ""}
+{"experiment": "exp4_checkpoint", "variant": "kill_step_3", "metric": "retry_count", "value": 1, "unit": "retries", "note": ""}
+{"experiment": "exp4_checkpoint", "variant": "kill_step_3", "metric": "resumed_from", "value": 2, "unit": "step", "note": ""}
+{"experiment": "exp4_checkpoint", "variant": "kill_step_3", "metric": "steps_executed", "value": 2, "unit": "steps", "note": ""}
+{"experiment": "exp4_checkpoint", "variant": "kill_step_3", "metric": "checkpoint_step", "value": 4, "unit": "steps", "note": ""}
+{"experiment": "exp5_cgroup", "variant": "oom", "metric": "status", "value": "skipped", "unit": "text", "note": "cgroup v2 unavailable"}

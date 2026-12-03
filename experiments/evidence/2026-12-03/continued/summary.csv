@@ -1,0 +1,20 @@
+experiment,variant,metric,value,unit,note
+exp1_makespan,serial,makespan,1.151,s,succeeded=6
+exp1_makespan,serial,max_observed_running,1,tasks,
+exp1_makespan,concurrent,makespan,0.3409,s,succeeded=6
+exp1_makespan,concurrent,max_observed_running,4,tasks,
+exp2_scheduler,fifo,makespan,1.1126,s,succeeded=6
+exp2_scheduler,fifo,first_started,short-1,task_id,
+exp2_scheduler,critical,makespan,0.9589,s,succeeded=6
+exp2_scheduler,critical,first_started,chain-a,task_id,
+exp3_context,16_agents,logical_bytes,71046,bytes,
+exp3_context,16_agents,physical_bytes,385,bytes,
+exp3_context,16_agents,dedup_ratio,184.5351,ratio,
+exp3_context,16_agents,block_count,17,blocks,
+exp3_context,16_agents,ref_count,33,refs,
+exp4_checkpoint,kill_step_3,succeeded,1,tasks,
+exp4_checkpoint,kill_step_3,retry_count,1,retries,
+exp4_checkpoint,kill_step_3,resumed_from,2,step,
+exp4_checkpoint,kill_step_3,steps_executed,2,steps,
+exp4_checkpoint,kill_step_3,checkpoint_step,4,steps,
+exp5_cgroup,oom,status,skipped,text,cgroup v2 unavailable
