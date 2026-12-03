@@ -29,10 +29,29 @@ scripts/       Setup, demo, and experiment entry points
 
 ## Development
 
+Windows PowerShell:
+
 ```powershell
 uv venv --python 3.11 .venv
-.\.venv\Scripts\python.exe -m pip install -e .
+uv pip install --python .\.venv\Scripts\python.exe -e .
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+Linux:
+
+```bash
+uv venv --python 3.11 .venv
+uv pip install --python .venv/bin/python -e .
+.venv/bin/python -m unittest discover -s tests -v
+```
+
+If the package entry point is not installed, tests and the CLI can still run
+directly from the source tree. Windows PowerShell example:
+
+```powershell
+$env:PYTHONPATH="$PWD\src"
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m agentrt.cli --help
 ```
 
 ## Single-task demo

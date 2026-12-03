@@ -158,11 +158,13 @@ Run returned a `SUCCEEDED` task with:
 The Worker PID was recorded from the independent Worker process. The test suite
 also asserts that this PID differs from the Runtime test process PID.
 
-### Blocker
+### Later environment resolution
 
-OpenEuler and cgroup validation remain pending for their scheduled stage. They
-are not part of the Windows single-task behavior, but they are required before
-the full first-stage Linux environment precheck can be marked complete.
+This entry records the status at the end of 2026-12-02. On 2026-12-03, the
+existing Kali VM was used for the Linux environment check under Python 3.11.
+Python, SQLite, subprocess, and cgroup v2 all passed, closing the first-stage
+environment gate. Actual openEuler 24.03 validation remains scheduled for the
+later national-OS stage; VMware is the confirmed VM route.
 
 ### Next gate
 
