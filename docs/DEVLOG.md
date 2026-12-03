@@ -13,10 +13,11 @@ Completed locally:
 - retained the existing first commit instead of rewriting local history
 - created the local `main`, `dev`, `feat/a`, and `feat/b` branch structure
 
-Pending external action:
+Public repository:
 
-- no public repository URL or configured remote exists; creating the public
-  repository requires the team's hosting account and final repository name.
+- `https://github.com/nudousi666/AegisRT-runtime`
+- pushed `main`, `dev`, `feat/a`, and `feat/b` at commit `07d2f79`
+- verified all four remote branch refs against the local commit
 
 ## 2026-12-02 - First single-task slice
 
