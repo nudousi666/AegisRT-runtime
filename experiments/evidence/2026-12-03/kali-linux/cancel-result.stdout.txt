@@ -1,0 +1,1 @@
+{"task": {"task_id": "first-stage-cancel", "app_id": "first-stage", "role": "MockAgent", "payload": {}, "state": "CANCELLED", "deps": [], "priority": 0, "prefix_key": null, "context_id": null, "estimated_time": 0.0, "retry_count": 0, "checkpoint_step": 0, "created_at": "2026-12-03T09:40:33.077232+00:00"}, "result": null, "error": "task cancelled by user"}

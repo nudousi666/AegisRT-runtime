@@ -16,11 +16,24 @@ from typing import Any
 
 
 ROOT = Path(__file__).resolve().parents[1]
-EVIDENCE_DIR = ROOT / "experiments" / "evidence" / "2026-12-03" / "first-stage"
+EVIDENCE_DIR = Path(
+    os.environ.get(
+        "AEGIS_EVIDENCE_DIR",
+        str(ROOT / "experiments" / "evidence" / "2026-12-03" / "first-stage"),
+    )
+)
 
 
 def now() -> str:
     return datetime.now(timezone.utc).isoformat()
+
+
+def write_text_lf(path: Path, text: str) -> None:
+    normalized = text.replace("\r\n", "\n").replace("\r", "\n")
+    if normalized:
+        normalized = normalized.rstrip("\n") + "\n"
+    with path.open("w", encoding="utf-8", newline="\n") as stream:
+        stream.write(normalized)
 
 
 def child_environment() -> dict[str, str]:
@@ -33,6 +46,19 @@ def child_environment() -> dict[str, str]:
     environment["PYTHONIOENCODING"] = "utf-8"
     environment["PYTHONUTF8"] = "1"
     return environment
+
+
+def read_os_release() -> dict[str, str]:
+    path = Path("/etc/os-release")
+    if not path.exists():
+        return {}
+    values: dict[str, str] = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if "=" not in line or line.startswith("#"):
+            continue
+        key, value = line.split("=", 1)
+        values[key] = value.strip().strip('"')
+    return values
 
 
 def decode_output(data: bytes) -> str:
@@ -67,14 +93,8 @@ def run_command(
         stderr=decode_output(completed_bytes.stderr),
     )
     finished_at = now()
-    (EVIDENCE_DIR / f"{name}.stdout.txt").write_text(
-        completed.stdout,
-        encoding="utf-8",
-    )
-    (EVIDENCE_DIR / f"{name}.stderr.txt").write_text(
-        completed.stderr,
-        encoding="utf-8",
-    )
+    write_text_lf(EVIDENCE_DIR / f"{name}.stdout.txt", completed.stdout)
+    write_text_lf(EVIDENCE_DIR / f"{name}.stderr.txt", completed.stderr)
     event = {
         "event": name,
         "command": command,
@@ -96,23 +116,43 @@ def main() -> int:
     environment = {
         "captured_at": now(),
         "platform": platform.platform(),
+        "kernel": platform.release(),
+        "machine": platform.machine(),
         "python": sys.version,
         "python_executable": sys.executable,
         "sqlite": sqlite3.sqlite_version,
         "subprocess_available": hasattr(subprocess, "run"),
         "cgroup_v2_available_on_host": Path("/sys/fs/cgroup/cgroup.controllers").exists(),
+        "os_release": read_os_release(),
     }
-    (EVIDENCE_DIR / "environment.json").write_text(
+    cgroup_controllers = Path("/sys/fs/cgroup/cgroup.controllers")
+    if cgroup_controllers.exists():
+        environment["cgroup_controllers"] = cgroup_controllers.read_text(
+            encoding="utf-8"
+        ).strip()
+    else:
+        environment["cgroup_controllers"] = None
+    write_text_lf(
+        EVIDENCE_DIR / "environment.json",
         json.dumps(environment, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8",
     )
 
-    wsl_completed, wsl_event = run_command("wsl-status", ["wsl.exe", "--status"])
-    events.append(wsl_event)
-    (EVIDENCE_DIR / "wsl-status.json").write_text(
+    if os.name == "nt":
+        wsl_completed, wsl_event = run_command("wsl-status", ["wsl.exe", "--status"])
+        events.append(wsl_event)
+    else:
+        wsl_completed = subprocess.CompletedProcess(
+            args=["wsl.exe", "--status"],
+            returncode=0,
+            stdout="",
+            stderr="",
+        )
+    write_text_lf(
+        EVIDENCE_DIR / "wsl-status.json",
         json.dumps(
             {
-                "returncode": wsl_completed.returncode,
+                "status": "captured" if os.name == "nt" else "not_applicable",
+                "returncode": wsl_completed.returncode if os.name == "nt" else None,
                 "stdout": wsl_completed.stdout,
                 "stderr": wsl_completed.stderr,
             },
@@ -120,7 +160,6 @@ def main() -> int:
             indent=2,
         )
         + "\n",
-        encoding="utf-8",
     )
 
     tests, event = run_command(
@@ -196,9 +235,10 @@ def main() -> int:
         )
         events.append(event)
 
-    with (EVIDENCE_DIR / "events.jsonl").open("w", encoding="utf-8") as stream:
-        for event in events:
-            stream.write(json.dumps(event, ensure_ascii=False) + "\n")
+    write_text_lf(
+        EVIDENCE_DIR / "events.jsonl",
+        "".join(json.dumps(event, ensure_ascii=False) + "\n" for event in events),
+    )
 
     submit_task = json.loads(submit.stdout)["task"] if submit.returncode == 0 else {}
     run_payload = json.loads(run_result.stdout) if run_result.returncode == 0 else {}
@@ -224,16 +264,23 @@ def main() -> int:
         f"- Duplicate submission rejected: {duplicate_ok}",
         f"- Pending task cancellation succeeded: {cancel_ok}",
         f"- Host: {environment['platform']}",
+        f"- os-release: {environment['os_release'].get('PRETTY_NAME')}",
+        f"- Kernel: {environment['kernel']}",
         f"- Python: {sys.version.splitlines()[0]}",
         f"- SQLite: {sqlite3.sqlite_version}",
-        f"- WSL status return code: {wsl_completed.returncode}",
+        f"- cgroup v2 available: {environment['cgroup_v2_available_on_host']}",
+        (
+            f"- WSL status return code: {wsl_completed.returncode}"
+            if os.name == "nt"
+            else "- WSL status: not applicable on Linux"
+        ),
         "",
         "Raw stdout, stderr, command exit codes, environment values, and CLI",
         "events are stored beside this summary.",
     ]
-    (EVIDENCE_DIR / "SUMMARY.md").write_text(
+    write_text_lf(
+        EVIDENCE_DIR / "SUMMARY.md",
         "\n".join(summary) + "\n",
-        encoding="utf-8",
     )
 
     return 0 if all((tests_ok, success_ok, result_ok, duplicate_ok, cancel_ok)) else 1

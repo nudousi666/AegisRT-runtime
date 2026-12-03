@@ -1,12 +1,12 @@
 # First-stage evidence
 
-Generated at: 2026-12-03T08:14:42.030412+00:00
+Generated at: 2026-12-03T08:17:54.940240+00:00
 
 - Tests passed: True (exit code 0)
 - Submitted state: PENDING
 - Final state: SUCCEEDED
 - Result text: hello
-- Worker PID: 33168
+- Worker PID: 32952
 - Duplicate submission rejected: True
 - Pending task cancellation succeeded: True
 - Host: Windows-10-10.0.26200-SP0

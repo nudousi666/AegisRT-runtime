@@ -24,13 +24,23 @@ OK
 python scripts/capture_first_stage_evidence.py
 Ran 31 tests
 evidence_exit=0
+
+Linux/Kali VM, Python 3.11.18:
+python -m unittest discover -s tests -v
+Ran 31 tests
+OK
 ```
 
-Outstanding:
+Environment result:
 
-- Windows requires a restart before Ubuntu can be installed
-- cgroup v2 and Linux versions must be checked after Ubuntu is available
-- openEuler 24.03 LTS VM/cloud validation is not yet available
+- Kali GNU/Linux Rolling 2026.2, kernel 6.19.14
+- Python 3.11.18 and SQLite 3.54.1
+- cgroup v2 (`cgroup2fs`) with cpuset, cpu, io, memory, pids, and other controllers
+- single task reached `SUCCEEDED` with `text=hello`
+
+The existing VMware VM replaced the planned new WSL Ubuntu installation for the
+first-stage Linux check. A separate openEuler 24.03 LTS VM remains required for
+the later national-OS validation stage; VMware is the confirmed host route.
 
 ## 2026-12-03 - A1-1 repository skeleton
 
