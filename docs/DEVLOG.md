@@ -1,5 +1,23 @@
 # Development Log
 
+## 2026-12-03 - A1-1 repository skeleton
+
+The first A planning-table task requires a public repository, the agreed
+directory skeleton, a README, and `main`/`dev`/`feat` branches.
+
+Completed locally:
+
+- confirmed `src/agentrt/`, `tests/`, and `docs/`
+- added `experiments/` and `scripts/` with scope descriptions
+- documented the repository layout in `README.md`
+- retained the existing first commit instead of rewriting local history
+- created the local `main`, `dev`, `feat/a`, and `feat/b` branch structure
+
+Pending external action:
+
+- no public repository URL or configured remote exists; creating the public
+  repository requires the team's hosting account and final repository name.
+
 ## 2026-12-02 - First single-task slice
 
 ### Scope

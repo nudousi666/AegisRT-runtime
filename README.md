@@ -17,6 +17,16 @@ submit
 This slice intentionally does not implement a DAG, scheduler, context store,
 checkpoint recovery, IPC, cgroup isolation, or a real LLM.
 
+## Repository layout
+
+```text
+src/agentrt/   Runtime package
+tests/         Automated tests
+docs/          Interfaces, architecture, and development evidence
+experiments/   Reproducible experiments and raw evidence
+scripts/       Setup, demo, and experiment entry points
+```
+
 ## Development
 
 ```powershell
