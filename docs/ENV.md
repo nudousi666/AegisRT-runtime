@@ -73,14 +73,14 @@ experiments/evidence/2026-12-03/kali-linux/
 Python: 3.11.18
 SQLite: 3.53.1
 OS: Windows 11 Home, build 26200
-Runtime: AegisRT v0.4.0
-Tests: 58 passed
+Runtime: AegisRT v0.5.0
+Tests: 60 passed
 DAG concurrency: max_running=4 observed
 Checkpoint: kill at step 3, resume at step 2, checkpoint 4
 Effect journal: duplicate tool execution avoided on replay
 Context: 71046 logical bytes / 385 physical bytes / 184.5x dedup
-cgroup v2: unavailable on this Windows host
-openEuler: still pending
+cgroup v2: unavailable on this Windows host; validated in Linux VMs
+openEuler: validated on 24.03 LTS
 ```
 
 The local test runner uses ordinary workspace directories because the Windows
@@ -95,3 +95,45 @@ experiments/evidence/2026-12-03/continued/experiments.jsonl
 experiments/evidence/2026-12-03/continued/SUMMARY.md
 ```
 
+## Linux cgroup and openEuler validation (2026-12-08)
+
+Kali Linux:
+
+```text
+Kernel: 6.19.14+kali-amd64
+Python: 3.11.18
+SQLite: 3.54.1
+Tests: 60 passed
+cgroup: cgroup2fs
+```
+
+openEuler 24.03 LTS:
+
+```text
+Kernel: 6.6.0-28.0.0.34.oe2403.x86_64
+Python: 3.11.6
+SQLite: 3.42.0
+Tests: 60 passed
+cgroup: cgroup2fs
+controllers: cpuset cpu io memory hugetlb pids rdma misc
+kernel arguments: systemd.unified_cgroup_hierarchy=1 cgroup_no_v1=all
+```
+
+Both systems passed the real OOM isolation experiment:
+
+```text
+memory.max: 64M
+pids.max: 16
+cpu.weight: 100
+OOM task: FAILED with exit code -9 and oom_kill=1
+unrelated task: SUCCEEDED
+residual task cgroups: 0
+base cgroup removed: true
+```
+
+Evidence:
+
+```text
+experiments/evidence/2026-12-08/kali-linux/
+experiments/evidence/2026-12-08/openeuler-24.03/
+```

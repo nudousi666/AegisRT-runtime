@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aegisrt"
-version = "0.4.0"
-description = "AegisRT: recoverable multi-agent Agent Runtime with DAG scheduling and checkpoint recovery"
+version = "0.5.0"
+description = "AegisRT: recoverable multi-agent Agent Runtime with cgroup v2 isolation"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = []

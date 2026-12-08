@@ -1,5 +1,53 @@
 # Development Log
 
+## 2026-12-08 - cgroup v2 OOM and openEuler validation
+
+Implemented and verified:
+
+- cgroup isolation now explicitly enables `cpu`, `memory`, and `pids`
+  controllers before creating per-task cgroups.
+- Worker stdin is sent only after the process is attached to its cgroup, removing
+  the race where an unisolated Worker could start allocating memory.
+- cgroup setup or attach failure now fails that task instead of silently running
+  it without isolation.
+- OOM exits are identified from `memory.events` and the negative Worker return
+  code.
+- Worker pipes are closed after collection.
+- resource probes verify that an unrelated Agent completes while the OOM Agent
+  fails, and that task cgroups are removed afterwards.
+- official openEuler 24.03 LTS x86_64 VM image was validated with cgroup v2.
+
+Verification:
+
+```text
+Kali Linux, Python 3.11.18:
+Ran 60 tests
+OK
+
+openEuler 24.03 LTS, Python 3.11.6:
+Ran 60 tests
+OK
+```
+
+Real cgroup result on both Linux systems:
+
+```text
+memory.max = 64M
+pids.max = 16
+cpu.weight = 100
+OOM task = FAILED
+OOM exit code = -9
+oom_kill = 1
+unrelated task = SUCCEEDED
+residual task cgroups = 0
+base cgroup removed = true
+```
+
+Raw evidence:
+
+- `experiments/evidence/2026-12-08/kali-linux/`
+- `experiments/evidence/2026-12-08/openeuler-24.03/`
+
 ## 2026-12-03 - First-stage hardening and evidence
 
 Completed:
@@ -226,7 +274,6 @@ faster in this single run. These are single microbenchmark runs, not a
 statistical claim; the raw JSONL and CSV are kept so the numbers can be rerun
 and checked.
 
-Next: run the cgroup/OOM and openEuler validation on Linux, then record the
-10-12 minute demo video and finish the evidence matrix. The v0.4 checkpoints,
-effect journal, and context fork behavior are runnable on Windows.
-
+The cgroup/OOM and openEuler validation formerly listed here was completed on
+2026-12-08. Remaining final-delivery work is the demo video, final report, and
+答辩 rehearsal.

@@ -1,10 +1,10 @@
-# AgentRuntime Interfaces v0.4
+# AgentRuntime Interfaces v0.5
 
-Date: 2026-12-03
+Date: 2026-12-08
 
 ## 1. Scope
 
-Version 0.4 implements the core closed loop:
+Version 0.5 implements the core closed loop:
 
 ```text
 submit -> DAG validation -> READY ordering -> independent Worker
@@ -14,7 +14,7 @@ submit -> DAG validation -> READY ordering -> independent Worker
 ```
 
 It also includes mailbox IPC, content-addressed context, a deterministic demo,
-and optional cgroup v2 isolation on Linux.
+and fail-closed cgroup v2 isolation on Linux.
 
 Not in scope: a required real LLM, web UI, Landlock, namespaces, distributed
 execution, and production message brokers.

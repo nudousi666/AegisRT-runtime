@@ -13,6 +13,7 @@ from typing import Any
 
 from agentrt.dag import Dag
 from agentrt.database import TaskStore
+from agentrt.isolation import CgroupError
 from agentrt.models import AgentState, Task, TaskResult
 from agentrt.monitor import TraceWriter
 from agentrt.scheduler import choose_next
@@ -154,8 +155,19 @@ class Runtime:
             )
             try:
                 process = self._spawn_worker(task, tasks)
+            except CgroupError as exc:
+                self._fail(
+                    task.task_id,
+                    f"cgroup isolation failed: {exc}",
+                    retryable=False,
+                )
+                continue
             except OSError as exc:
-                self._fail(task, f"worker could not start: {exc}", retryable=False)
+                self._fail(
+                    task.task_id,
+                    f"worker could not start: {exc}",
+                    retryable=False,
+                )
                 continue
             self._running[task.task_id] = WorkerHandle(
                 task_id=task.task_id,
@@ -166,8 +178,6 @@ class Runtime:
             self.max_observed_running = max(
                 self.max_observed_running, len(self._running)
             )
-            if self.isolation is not None:
-                self.isolation.attach(process.pid, task.task_id)
             self.trace.emit(
                 "worker_started",
                 task_id=task.task_id,
@@ -207,6 +217,26 @@ class Runtime:
             text=True,
             env=environment,
         )
+        if self.isolation is not None:
+            if not self.isolation.enabled:
+                self._discard_process(process)
+                detail = getattr(self.isolation, "setup_error", None)
+                suffix = f": {detail}" if detail else ""
+                raise CgroupError(f"cgroup isolation is not enabled{suffix}")
+            try:
+                self.isolation.attach(process.pid, task.task_id)
+            except CgroupError:
+                self._discard_process(process)
+                raise
+            self.trace.emit(
+                "cgroup_attached",
+                task_id=task.task_id,
+                pid=process.pid,
+                cgroup_path=str(self.isolation.cgroup_path(task.task_id)),
+                memory_max=self.isolation.memory_max,
+                pids_max=self.isolation.pids_max,
+                cpu_weight=self.isolation.cpu_weight,
+            )
         assert process.stdin is not None
         try:
             process.stdin.write(json.dumps(input_task, ensure_ascii=False))
@@ -214,6 +244,23 @@ class Runtime:
         except (BrokenPipeError, OSError):
             pass
         return process
+
+    @staticmethod
+    def _discard_process(process: subprocess.Popen[str]) -> None:
+        try:
+            process.kill()
+        except OSError:
+            pass
+        try:
+            process.wait(timeout=2)
+        except subprocess.TimeoutExpired:
+            pass
+        for stream in (process.stdin, process.stdout, process.stderr):
+            if stream is not None:
+                try:
+                    stream.close()
+                except OSError:
+                    pass
 
     def _current_prefix(self) -> str | None:
         prefixes = {
@@ -250,16 +297,39 @@ class Runtime:
         process = handle.process
         stdout = ""
         stderr = ""
+        oom_kills = 0
         try:
             stdout = process.stdout.read() if process.stdout else ""
             stderr = process.stderr.read() if process.stderr else ""
         except OSError:
             pass
         if self.isolation is not None:
+            try:
+                oom_kills = self.isolation.oom_kill_count(handle.task_id)
+            except (AttributeError, OSError):
+                oom_kills = 0
+        for stream in (process.stdout, process.stderr):
+            if stream is not None:
+                try:
+                    stream.close()
+                except OSError:
+                    pass
+        if self.isolation is not None:
             self.isolation.cleanup(handle.task_id)
 
         if timeout:
             self._fail(handle.task_id, f"worker timed out after {self.timeout_seconds:g}s", retryable=True)
+            return
+
+        if oom_kills > 0 or process.returncode == -9:
+            self._fail(
+                handle.task_id,
+                (
+                    "worker terminated by cgroup OOM "
+                    f"(code {process.returncode}, oom_kill={oom_kills})"
+                ),
+                retryable=False,
+            )
             return
 
         result, error = self._parse_result(handle.task_id, process.returncode or 0, stdout)

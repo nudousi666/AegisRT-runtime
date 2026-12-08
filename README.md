@@ -29,17 +29,16 @@ recovery, plus a deterministic code-review demo and reproducible experiments.
 - Effect journal: tool side effects use a deterministic `effect_key`; a replay
   after a crash reuses the committed result instead of executing the tool
   again.
-- Optional cgroup v2 isolation on Linux. On Windows the cgroup hook is a safe
-  no-op.
+- cgroup v2 isolation validated on Kali Linux and openEuler 24.03 LTS. On
+  Windows the cgroup hook is a safe no-op.
 - `agentctl` commands for single-task runs, DAG runs, status, cancellation, and
   the demo.
-- 58 automated tests covering DAG, scheduler, IPC, context, checkpoint, effect
+- 60 automated tests covering DAG, scheduler, IPC, context, checkpoint, effect,
   replay, failure propagation, timeout, CLI, and demo.
 
 Not implemented in this stage: a real LLM as a required dependency, a web UI,
 Landlock, namespaces, multi-machine distribution, Kubernetes, or a full
-MCP/A2A stack. openEuler and cgroup OOM evidence must still be captured on a
-Linux/openEuler host.
+MCP/A2A stack.
 
 ## Repository layout
 
@@ -58,7 +57,7 @@ src/agentrt/
   isolation.py     optional cgroup v2
   cli.py           agentctl
   demo.py          deterministic code-review application
-tests/             58 unit/integration tests
+tests/             60 unit/integration tests
 docs/              interfaces, architecture, environment, dev log
 experiments/       reproducible experiments and raw JSONL/CSV
 scripts/           demo, experiments, environment helpers
@@ -129,7 +128,8 @@ Results are written to
 `experiments/evidence/2026-12-03/continued/experiments.jsonl` and `summary.csv`.
 The five experiments are serial/concurrent makespan, FIFO/critical-path
 scheduling, context dedup, checkpoint recovery, and cgroup OOM isolation. The
-cgroup experiment is recorded as skipped on Windows and must be run on Linux.
+cgroup experiment has real Kali and openEuler runs under
+`experiments/evidence/2026-12-08/`.
 
 ## Design rules
 
@@ -147,8 +147,8 @@ See `docs/INTERFACES.md` and `docs/ARCHITECTURE.md` for the full contract.
 
 ## Current limitations
 
-- This Windows environment has no cgroup v2, so OOM isolation and the
-  openEuler run are recorded as pending Linux/openEuler evidence.
+- Windows has no cgroup v2, so it uses the safe no-op path. OOM isolation and
+  the openEuler run are validated separately in the Linux evidence directories.
 - The demo uses MockLLM and deterministic tools; it is not a real code-review
   model.
 - The runtime is a local single-host prototype. It does not implement

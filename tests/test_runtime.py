@@ -5,6 +5,7 @@ from pathlib import Path
 
 from agentrt.dag import DagError
 from agentrt.database import TaskStore
+from agentrt.isolation import CgroupError
 from agentrt.models import AgentState, Task
 from agentrt.runtime import Runtime
 
@@ -21,6 +22,76 @@ def task(task_id, **overrides):
 
 
 class RuntimeTests(unittest.TestCase):
+    def test_cgroup_attach_failure_fails_task_instead_of_running_unisolated(self):
+        class FailingIsolation:
+            enabled = True
+
+            @staticmethod
+            def attach(pid: int, task_id: str) -> None:
+                raise CgroupError("controller delegation denied")
+
+            @staticmethod
+            def cleanup(task_id: str) -> None:
+                return
+
+            @staticmethod
+            def cgroup_path(task_id: str) -> Path:
+                return Path("/tmp") / task_id
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            with TaskStore(Path(temp_dir) / "runtime.db") as store:
+                store.create(task("A"))
+                summary = Runtime(
+                    store,
+                    max_running=1,
+                    timeout_seconds=10,
+                    max_retries=0,
+                    isolation=FailingIsolation(),
+                ).run_all()
+                record = store.get_record("A")
+
+        self.assertEqual(summary["failed"], 1)
+        self.assertEqual(summary["succeeded"], 0)
+        self.assertEqual(record.task.state, AgentState.FAILED)
+        self.assertIn("cgroup isolation failed", record.error)
+
+    def test_cgroup_failure_does_not_stop_unrelated_task(self):
+        class SelectiveIsolation:
+            enabled = True
+            memory_max = "64M"
+            pids_max = "32"
+            cpu_weight = "100"
+
+            @staticmethod
+            def attach(pid: int, task_id: str) -> None:
+                if task_id == "isolated":
+                    raise CgroupError("controller delegation denied")
+
+            @staticmethod
+            def cleanup(task_id: str) -> None:
+                return
+
+            @staticmethod
+            def cgroup_path(task_id: str) -> Path:
+                return Path("/tmp") / task_id
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            with TaskStore(Path(temp_dir) / "runtime.db") as store:
+                store.create(task("isolated"))
+                store.create(task("healthy"))
+                summary = Runtime(
+                    store,
+                    max_running=2,
+                    timeout_seconds=10,
+                    max_retries=0,
+                    isolation=SelectiveIsolation(),
+                ).run_all()
+
+                self.assertEqual(store.get("healthy").state, AgentState.SUCCEEDED)
+                self.assertEqual(store.get("isolated").state, AgentState.FAILED)
+                self.assertEqual(summary["failed"], 1)
+                self.assertEqual(summary["succeeded"], 1)
+
     def test_dag_runs_to_completion_with_concurrency_limit(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             with TaskStore(Path(temp_dir) / "runtime.db") as store:

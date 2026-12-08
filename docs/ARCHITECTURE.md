@@ -147,12 +147,14 @@ context_refs(context_id, position, block_id,
 
 ## 8. Current boundary
 
-Validated on Windows 11 with Python 3.11.18. The cgroup v2 and openEuler
-evidence path is implemented as an optional Linux hook but has not been captured
-on this host. The next Linux/openEuler run must record:
+Validated on Windows 11, Kali Linux, and openEuler 24.03 LTS. The Linux
+validation recorded:
 
 - cgroup v2 mount and controllers,
 - per-Agent `memory.max`, `pids.max`, `cpu.weight`,
 - OOM exit code and trace event,
 - proof that other Agents continue,
 - cgroup cleanup after Runtime exit.
+
+The cgroup failure path is fail-closed: if a requested cgroup cannot be created
+or the Worker cannot be attached, that task fails and never runs unisolated.

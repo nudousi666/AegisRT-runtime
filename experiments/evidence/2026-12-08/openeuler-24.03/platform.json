@@ -1,0 +1,28 @@
+{
+  "captured_at": "2026-12-08",
+  "os_release": "openEuler 24.03 (LTS)",
+  "kernel": "6.6.0-28.0.0.34.oe2403.x86_64",
+  "architecture": "x86_64",
+  "python": "3.11.6",
+  "sqlite": "3.42.0",
+  "subprocess_available": true,
+  "cgroup_v2": true,
+  "cgroup_filesystem": "cgroup2fs",
+  "cgroup_mount": "cgroup2 on /sys/fs/cgroup type cgroup2 (rw,nosuid,nodev,noexec,relatime,nsdelegate,memory_recursiveprot)",
+  "cgroup_controllers": [
+    "cpuset",
+    "cpu",
+    "io",
+    "memory",
+    "hugetlb",
+    "pids",
+    "rdma",
+    "misc"
+  ],
+  "cgroup_subtree_control": ["cpu", "memory", "pids"],
+  "kernel_arguments": [
+    "systemd.unified_cgroup_hierarchy=1",
+    "cgroup_no_v1=all"
+  ],
+  "tests_passed": 60
+}

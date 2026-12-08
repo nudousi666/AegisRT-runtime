@@ -11,9 +11,17 @@ JSONL and CSV:
 python scripts/run_experiments.py
 ```
 
+Set `AEGIS_EXPERIMENT_OUT` to write evidence to another directory, for example
+the Kali/openEuler runs under `experiments/evidence/2026-12-08/`.
+
 ## `capture_first_stage_evidence.py`
 
 Captures the v0.1 first-stage CLI/test/environment evidence. Kept for history.
+
+## `create_openeuler_vm.ps1`
+
+Creates the reproducible VMware VMX configuration for the validated
+openEuler 24.03 LTS VMDK. The image itself is not committed.
 
 ## `enable_wsl_features.ps1`
 

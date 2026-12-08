@@ -20,7 +20,12 @@ from agentrt.isolation import CgroupIsolation  # noqa: E402
 from agentrt.models import Task  # noqa: E402
 from agentrt.runtime import Runtime  # noqa: E402
 
-OUT = ROOT / "experiments" / "evidence" / "2026-12-03" / "continued"
+OUT = Path(
+    os.environ.get(
+        "AEGIS_EXPERIMENT_OUT",
+        str(ROOT / "experiments" / "evidence" / "2026-12-03" / "continued"),
+    )
+)
 RAW = OUT / "raw"
 ROWS: list[dict[str, object]] = []
 
@@ -156,12 +161,27 @@ def exp4_checkpoint() -> None:
 
 
 def exp5_cgroup() -> None:
-    isolation = CgroupIsolation(memory_max="64M", pids_max="16")
+    run_id = f"aegisrt-exp5-{os.getpid()}-{int(time.time())}"
+    isolation = CgroupIsolation(
+        base=f"/sys/fs/cgroup/{run_id}",
+        memory_max="64M",
+        pids_max="16",
+        cpu_weight="100",
+    )
     if not isolation.enabled:
-        record("exp5_cgroup", "oom", "status", "skipped", "text", "cgroup v2 unavailable")
+        record(
+            "exp5_cgroup",
+            "oom",
+            "status",
+            "unavailable",
+            "text",
+            isolation.setup_error or "cgroup v2 unavailable",
+        )
         return
     db = RAW / "exp5-cgroup.db"
+    trace = RAW / "exp5-cgroup-trace.jsonl"
     reset(db)
+    reset(trace)
     with TaskStore(db) as store:
         store.create(Task(
             task_id="oom",
@@ -169,17 +189,55 @@ def exp5_cgroup() -> None:
             role="Mock",
             payload={"steps": [{"kind": "tool", "tool": "allocate", "args": {"megabytes": 512}}]},
         ))
+        store.create(make_task("healthy", delay=0.2))
         summary = Runtime(
             store,
-            max_running=1,
+            max_running=2,
             timeout_seconds=30,
             max_retries=0,
             isolation=isolation,
+            trace_path=trace,
         ).run_all()
-        record_obj = store.get_record("oom")
+        oom_record = store.get_record("oom")
+        healthy_record = store.get_record("healthy")
+    residual_dirs = (
+        [path.name for path in isolation.base.iterdir() if path.is_dir()]
+        if isolation.base.exists()
+        else []
+    )
+    isolation.cleanup_base()
+    record("exp5_cgroup", "oom", "status", "completed", "text")
     record("exp5_cgroup", "oom", "failed", summary["failed"], "tasks")
-    record("exp5_cgroup", "oom", "error", record_obj.error or "", "text")
+    record("exp5_cgroup", "oom", "oom_state", oom_record.task.state.value, "state")
+    record("exp5_cgroup", "oom", "error", oom_record.error or "", "text")
+    record("exp5_cgroup", "oom", "oom_kills", isolation.oom_kills.get("oom", 0), "events")
+    record("exp5_cgroup", "healthy", "succeeded", summary["succeeded"], "tasks")
+    record(
+        "exp5_cgroup",
+        "healthy",
+        "healthy_state",
+        healthy_record.task.state.value,
+        "state",
+    )
     record("exp5_cgroup", "oom", "cgroup_enabled", isolation.enabled, "bool")
+    record("exp5_cgroup", "oom", "memory_max", isolation.memory_max, "cgroup_value")
+    record("exp5_cgroup", "oom", "pids_max", isolation.pids_max, "processes")
+    record("exp5_cgroup", "oom", "cpu_weight", isolation.cpu_weight, "weight")
+    record(
+        "exp5_cgroup",
+        "oom",
+        "residual_cgroup_dirs",
+        len(residual_dirs),
+        "directories",
+        ",".join(residual_dirs),
+    )
+    record(
+        "exp5_cgroup",
+        "oom",
+        "base_removed",
+        not isolation.base.exists(),
+        "bool",
+    )
 
 
 def main() -> int:
