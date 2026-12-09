@@ -1,0 +1,58 @@
+{"ts": "2026-12-09T11:53:30.118894+00:00", "event": "runtime_started", "task_count": 8}
+{"ts": "2026-12-09T11:53:30.119946+00:00", "event": "task_ready", "task_id": "demo-planner"}
+{"ts": "2026-12-09T11:53:30.120880+00:00", "event": "worker_starting", "task_id": "demo-planner", "prefix_key": null, "critical_rank": 5}
+{"ts": "2026-12-09T11:53:30.122057+00:00", "event": "worker_started", "task_id": "demo-planner", "pid": 1701}
+{"ts": "2026-12-09T11:53:30.179911+00:00", "event": "step_started", "task_id": "demo-planner", "step": 1, "kind": "demo_plan"}
+{"ts": "2026-12-09T11:53:30.234547+00:00", "event": "step_committed", "task_id": "demo-planner", "step": 1, "checkpoint_step": 1}
+{"ts": "2026-12-09T11:53:30.235399+00:00", "event": "worker_finished", "task_id": "demo-planner", "status": "SUCCEEDED", "steps_executed": 1, "resumed_from": 0, "replayed_effects": 0}
+{"ts": "2026-12-09T11:53:30.275743+00:00", "event": "task_succeeded", "task_id": "demo-planner", "worker_pid": 1701, "steps": 1}
+{"ts": "2026-12-09T11:53:30.276937+00:00", "event": "task_ready", "task_id": "demo-reviewer-auth"}
+{"ts": "2026-12-09T11:53:30.277684+00:00", "event": "task_ready", "task_id": "demo-reviewer-api"}
+{"ts": "2026-12-09T11:53:30.278435+00:00", "event": "task_ready", "task_id": "demo-reviewer-storage"}
+{"ts": "2026-12-09T11:53:30.279502+00:00", "event": "task_ready", "task_id": "demo-reviewer-tests"}
+{"ts": "2026-12-09T11:53:30.332100+00:00", "event": "worker_starting", "task_id": "demo-reviewer-auth", "prefix_key": "review", "critical_rank": 4}
+{"ts": "2026-12-09T11:53:30.334098+00:00", "event": "worker_started", "task_id": "demo-reviewer-auth", "pid": 1703}
+{"ts": "2026-12-09T11:53:30.334706+00:00", "event": "worker_starting", "task_id": "demo-reviewer-api", "prefix_key": "review", "critical_rank": 4}
+{"ts": "2026-12-09T11:53:30.336936+00:00", "event": "worker_started", "task_id": "demo-reviewer-api", "pid": 1704}
+{"ts": "2026-12-09T11:53:30.343193+00:00", "event": "worker_starting", "task_id": "demo-reviewer-storage", "prefix_key": "review", "critical_rank": 4}
+{"ts": "2026-12-09T11:53:30.353939+00:00", "event": "worker_started", "task_id": "demo-reviewer-storage", "pid": 1705}
+{"ts": "2026-12-09T11:53:30.359083+00:00", "event": "worker_starting", "task_id": "demo-reviewer-tests", "prefix_key": "review", "critical_rank": 4}
+{"ts": "2026-12-09T11:53:30.375971+00:00", "event": "worker_started", "task_id": "demo-reviewer-tests", "pid": 1706}
+{"ts": "2026-12-09T11:53:30.442780+00:00", "event": "step_started", "task_id": "demo-reviewer-auth", "step": 1, "kind": "demo_review"}
+{"ts": "2026-12-09T11:53:30.456770+00:00", "event": "step_started", "task_id": "demo-reviewer-api", "step": 1, "kind": "demo_review"}
+{"ts": "2026-12-09T11:53:30.480472+00:00", "event": "step_started", "task_id": "demo-reviewer-storage", "step": 1, "kind": "demo_review"}
+{"ts": "2026-12-09T11:53:30.488690+00:00", "event": "step_started", "task_id": "demo-reviewer-tests", "step": 1, "kind": "demo_review"}
+{"ts": "2026-12-09T11:53:30.548642+00:00", "event": "step_committed", "task_id": "demo-reviewer-auth", "step": 1, "checkpoint_step": 1}
+{"ts": "2026-12-09T11:53:30.549737+00:00", "event": "worker_finished", "task_id": "demo-reviewer-auth", "status": "SUCCEEDED", "steps_executed": 1, "resumed_from": 0, "replayed_effects": 0}
+{"ts": "2026-12-09T11:53:30.565929+00:00", "event": "step_committed", "task_id": "demo-reviewer-api", "step": 1, "checkpoint_step": 1}
+{"ts": "2026-12-09T11:53:30.567168+00:00", "event": "worker_finished", "task_id": "demo-reviewer-api", "status": "SUCCEEDED", "steps_executed": 1, "resumed_from": 0, "replayed_effects": 0}
+{"ts": "2026-12-09T11:53:30.582668+00:00", "event": "step_committed", "task_id": "demo-reviewer-storage", "step": 1, "checkpoint_step": 1}
+{"ts": "2026-12-09T11:53:30.583733+00:00", "event": "worker_finished", "task_id": "demo-reviewer-storage", "status": "SUCCEEDED", "steps_executed": 1, "resumed_from": 0, "replayed_effects": 0}
+{"ts": "2026-12-09T11:53:30.586310+00:00", "event": "task_succeeded", "task_id": "demo-reviewer-auth", "worker_pid": 1703, "steps": 1}
+{"ts": "2026-12-09T11:53:30.587587+00:00", "event": "task_succeeded", "task_id": "demo-reviewer-api", "worker_pid": 1704, "steps": 1}
+{"ts": "2026-12-09T11:53:30.590126+00:00", "event": "step_committed", "task_id": "demo-reviewer-tests", "step": 1, "checkpoint_step": 1}
+{"ts": "2026-12-09T11:53:30.590863+00:00", "event": "worker_finished", "task_id": "demo-reviewer-tests", "status": "SUCCEEDED", "steps_executed": 1, "resumed_from": 0, "replayed_effects": 0}
+{"ts": "2026-12-09T11:53:30.640033+00:00", "event": "task_succeeded", "task_id": "demo-reviewer-storage", "worker_pid": 1705, "steps": 1}
+{"ts": "2026-12-09T11:53:30.641770+00:00", "event": "task_succeeded", "task_id": "demo-reviewer-tests", "worker_pid": 1706, "steps": 1}
+{"ts": "2026-12-09T11:53:30.643113+00:00", "event": "task_ready", "task_id": "demo-fixer"}
+{"ts": "2026-12-09T11:53:30.699273+00:00", "event": "worker_starting", "task_id": "demo-fixer", "prefix_key": "review", "critical_rank": 3}
+{"ts": "2026-12-09T11:53:30.701628+00:00", "event": "worker_started", "task_id": "demo-fixer", "pid": 1707}
+{"ts": "2026-12-09T11:53:30.780370+00:00", "event": "step_started", "task_id": "demo-fixer", "step": 1, "kind": "demo_fix"}
+{"ts": "2026-12-09T11:53:30.782502+00:00", "event": "step_committed", "task_id": "demo-fixer", "step": 1, "checkpoint_step": 1}
+{"ts": "2026-12-09T11:53:30.783411+00:00", "event": "worker_finished", "task_id": "demo-fixer", "status": "SUCCEEDED", "steps_executed": 1, "resumed_from": 0, "replayed_effects": 0}
+{"ts": "2026-12-09T11:53:30.804290+00:00", "event": "task_succeeded", "task_id": "demo-fixer", "worker_pid": 1707, "steps": 1}
+{"ts": "2026-12-09T11:53:30.805640+00:00", "event": "task_ready", "task_id": "demo-tester"}
+{"ts": "2026-12-09T11:53:30.857644+00:00", "event": "worker_starting", "task_id": "demo-tester", "prefix_key": "review", "critical_rank": 2}
+{"ts": "2026-12-09T11:53:30.859470+00:00", "event": "worker_started", "task_id": "demo-tester", "pid": 1708}
+{"ts": "2026-12-09T11:53:30.934656+00:00", "event": "step_started", "task_id": "demo-tester", "step": 1, "kind": "demo_test"}
+{"ts": "2026-12-09T11:53:30.992547+00:00", "event": "step_committed", "task_id": "demo-tester", "step": 1, "checkpoint_step": 1}
+{"ts": "2026-12-09T11:53:30.993470+00:00", "event": "worker_finished", "task_id": "demo-tester", "status": "SUCCEEDED", "steps_executed": 1, "resumed_from": 0, "replayed_effects": 0}
+{"ts": "2026-12-09T11:53:31.012814+00:00", "event": "task_succeeded", "task_id": "demo-tester", "worker_pid": 1708, "steps": 1}
+{"ts": "2026-12-09T11:53:31.014060+00:00", "event": "task_ready", "task_id": "demo-reporter"}
+{"ts": "2026-12-09T11:53:31.065918+00:00", "event": "worker_starting", "task_id": "demo-reporter", "prefix_key": "review", "critical_rank": 1}
+{"ts": "2026-12-09T11:53:31.068042+00:00", "event": "worker_started", "task_id": "demo-reporter", "pid": 1710}
+{"ts": "2026-12-09T11:53:31.134385+00:00", "event": "step_started", "task_id": "demo-reporter", "step": 1, "kind": "demo_report"}
+{"ts": "2026-12-09T11:53:31.135702+00:00", "event": "step_committed", "task_id": "demo-reporter", "step": 1, "checkpoint_step": 1}
+{"ts": "2026-12-09T11:53:31.136395+00:00", "event": "worker_finished", "task_id": "demo-reporter", "status": "SUCCEEDED", "steps_executed": 1, "resumed_from": 0, "replayed_effects": 0}
+{"ts": "2026-12-09T11:53:31.170590+00:00", "event": "task_succeeded", "task_id": "demo-reporter", "worker_pid": 1710, "steps": 1}
+{"ts": "2026-12-09T11:53:31.172114+00:00", "event": "runtime_finished", "succeeded": 8, "failed": 0, "blocked": 0, "cancelled": 0, "total": 8, "max_observed_running": 4, "scheduler_mode": "critical"}

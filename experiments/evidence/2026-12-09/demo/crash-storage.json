@@ -1,0 +1,497 @@
+{
+  "summary": {
+    "succeeded": 8,
+    "failed": 0,
+    "blocked": 0,
+    "cancelled": 0,
+    "total": 8,
+    "max_observed_running": 4,
+    "scheduler_mode": "critical"
+  },
+  "summary_digest": "aed1854413b5eb69d60710f2bfb7902680e991bbd0efc6e7f0730d8be8742826",
+  "context_id": "ctx-1773ddc0a4624f19b9a82b22020d0577",
+  "context_stats": {
+    "logical_bytes": 875,
+    "physical_bytes": 195,
+    "block_count": 6,
+    "ref_count": 11,
+    "dedup_ratio": 4.487179487179487,
+    "compression_ratio": 4.487179487179487
+  },
+  "report": {
+    "areas": [
+      "auth",
+      "api",
+      "storage",
+      "tests"
+    ],
+    "initial_tests": {
+      "passed": false,
+      "returncode": 1,
+      "tests_run": 0,
+      "failures": [],
+      "result": "FAILED"
+    },
+    "reviewers": {
+      "auth": {
+        "area": "auth",
+        "finding": "AUTH-001: admin is rejected by can_login",
+        "files": [
+          "auth.py"
+        ]
+      },
+      "api": {
+        "area": "api",
+        "finding": "API-001: successful requests return HTTP 500",
+        "files": [
+          "api.py"
+        ]
+      },
+      "storage": {
+        "area": "storage",
+        "finding": "STORAGE-001: normalize_key preserves case and whitespace",
+        "files": [
+          "storage.py"
+        ]
+      },
+      "tests": {
+        "area": "tests",
+        "finding": "TEST-001: repository tests expose three mismatches",
+        "files": [
+          "tests/test_fixture.py"
+        ]
+      }
+    },
+    "patch": {
+      "files": [
+        "api.py",
+        "auth.py",
+        "storage.py"
+      ],
+      "diff": "--- auth.py\n+++ auth.py\n@@ -1,2 +1,2 @@\n def can_login(role: str) -> bool:\n-    return role == \"user\"\n+    return role in {\"user\", \"admin\"}\n--- api.py\n+++ api.py\n@@ -1,2 +1,2 @@\n def status_code(ok: bool) -> int:\n-    return 500 if ok else 200\n+    return 200 if ok else 500\n--- storage.py\n+++ storage.py\n@@ -1,2 +1,2 @@\n def normalize_key(key: str) -> str:\n-    return key\n+    return key.strip().lower()"
+    },
+    "tests": {
+      "passed": true,
+      "returncode": 0,
+      "tests_run": 3,
+      "failures": [],
+      "result": "OK"
+    }
+  },
+  "tasks": [
+    {
+      "task_id": "demo-fixer",
+      "role": "Fixer",
+      "state": "SUCCEEDED",
+      "retry_count": 0,
+      "result": {
+        "files": [
+          "api.py",
+          "auth.py",
+          "storage.py"
+        ],
+        "diff": "--- auth.py\n+++ auth.py\n@@ -1,2 +1,2 @@\n def can_login(role: str) -> bool:\n-    return role == \"user\"\n+    return role in {\"user\", \"admin\"}\n--- api.py\n+++ api.py\n@@ -1,2 +1,2 @@\n def status_code(ok: bool) -> int:\n-    return 500 if ok else 200\n+    return 200 if ok else 500\n--- storage.py\n+++ storage.py\n@@ -1,2 +1,2 @@\n def normalize_key(key: str) -> str:\n-    return key\n+    return key.strip().lower()",
+        "reviews": {
+          "auth": {
+            "area": "auth",
+            "finding": "AUTH-001: admin is rejected by can_login",
+            "files": [
+              "auth.py"
+            ]
+          },
+          "api": {
+            "area": "api",
+            "finding": "API-001: successful requests return HTTP 500",
+            "files": [
+              "api.py"
+            ]
+          },
+          "storage": {
+            "area": "storage",
+            "finding": "STORAGE-001: normalize_key preserves case and whitespace",
+            "files": [
+              "storage.py"
+            ]
+          },
+          "tests": {
+            "area": "tests",
+            "finding": "TEST-001: repository tests expose three mismatches",
+            "files": [
+              "tests/test_fixture.py"
+            ]
+          }
+        },
+        "text": "{\"diff\": \"--- auth.py\\n+++ auth.py\\n@@ -1,2 +1,2 @@\\n def can_login(role: str) -> bool:\\n-    return role == \\\"user\\\"\\n+    return role in {\\\"user\\\", \\\"admin\\\"}\\n--- api.py\\n+++ api.py\\n@@ -1,2 +1,2 @@\\n def status_code(ok: bool) -> int:\\n-    return 500 if ok else 200\\n+    return 200 if ok else 500\\n--- storage.py\\n+++ storage.py\\n@@ -1,2 +1,2 @@\\n def normalize_key(key: str) -> str:\\n-    return key\\n+    return key.strip().lower()\", \"files\": [\"api.py\", \"auth.py\", \"storage.py\"], \"reviews\": {\"api\": {\"area\": \"api\", \"files\": [\"api.py\"], \"finding\": \"API-001: successful requests return HTTP 500\"}, \"auth\": {\"area\": \"auth\", \"files\": [\"auth.py\"], \"finding\": \"AUTH-001: admin is rejected by can_login\"}, \"storage\": {\"area\": \"storage\", \"files\": [\"storage.py\"], \"finding\": \"STORAGE-001: normalize_key preserves case and whitespace\"}, \"tests\": {\"area\": \"tests\", \"files\": [\"tests/test_fixture.py\"], \"finding\": \"TEST-001: repository tests expose three mismatches\"}}}",
+        "steps_executed": 1,
+        "resumed_from": 0,
+        "replayed_effects": 0,
+        "checkpoint_step": 1,
+        "output": {
+          "files": [
+            "api.py",
+            "auth.py",
+            "storage.py"
+          ],
+          "diff": "--- auth.py\n+++ auth.py\n@@ -1,2 +1,2 @@\n def can_login(role: str) -> bool:\n-    return role == \"user\"\n+    return role in {\"user\", \"admin\"}\n--- api.py\n+++ api.py\n@@ -1,2 +1,2 @@\n def status_code(ok: bool) -> int:\n-    return 500 if ok else 200\n+    return 200 if ok else 500\n--- storage.py\n+++ storage.py\n@@ -1,2 +1,2 @@\n def normalize_key(key: str) -> str:\n-    return key\n+    return key.strip().lower()",
+          "reviews": {
+            "auth": {
+              "area": "auth",
+              "finding": "AUTH-001: admin is rejected by can_login",
+              "files": [
+                "auth.py"
+              ]
+            },
+            "api": {
+              "area": "api",
+              "finding": "API-001: successful requests return HTTP 500",
+              "files": [
+                "api.py"
+              ]
+            },
+            "storage": {
+              "area": "storage",
+              "finding": "STORAGE-001: normalize_key preserves case and whitespace",
+              "files": [
+                "storage.py"
+              ]
+            },
+            "tests": {
+              "area": "tests",
+              "finding": "TEST-001: repository tests expose three mismatches",
+              "files": [
+                "tests/test_fixture.py"
+              ]
+            }
+          }
+        },
+        "worker_pid": 23248
+      },
+      "error": null
+    },
+    {
+      "task_id": "demo-planner",
+      "role": "Planner",
+      "state": "SUCCEEDED",
+      "retry_count": 0,
+      "result": {
+        "areas": [
+          "auth",
+          "api",
+          "storage",
+          "tests"
+        ],
+        "initial_tests": {
+          "passed": false,
+          "returncode": 1,
+          "tests_run": 0,
+          "failures": [],
+          "result": "FAILED"
+        },
+        "workflow": [
+          "review",
+          "fix",
+          "test",
+          "report"
+        ],
+        "text": "{\"areas\": [\"auth\", \"api\", \"storage\", \"tests\"], \"initial_tests\": {\"failures\": [], \"passed\": false, \"result\": \"FAILED\", \"returncode\": 1, \"tests_run\": 0}, \"workflow\": [\"review\", \"fix\", \"test\", \"report\"]}",
+        "steps_executed": 1,
+        "resumed_from": 0,
+        "replayed_effects": 0,
+        "checkpoint_step": 1,
+        "output": {
+          "areas": [
+            "auth",
+            "api",
+            "storage",
+            "tests"
+          ],
+          "initial_tests": {
+            "passed": false,
+            "returncode": 1,
+            "tests_run": 0,
+            "failures": [],
+            "result": "FAILED"
+          },
+          "workflow": [
+            "review",
+            "fix",
+            "test",
+            "report"
+          ]
+        },
+        "worker_pid": 23524
+      },
+      "error": null
+    },
+    {
+      "task_id": "demo-reporter",
+      "role": "Reporter",
+      "state": "SUCCEEDED",
+      "retry_count": 0,
+      "result": {
+        "areas": [
+          "auth",
+          "api",
+          "storage",
+          "tests"
+        ],
+        "initial_tests": {
+          "passed": false,
+          "returncode": 1,
+          "tests_run": 0,
+          "failures": [],
+          "result": "FAILED"
+        },
+        "reviewers": {
+          "auth": {
+            "area": "auth",
+            "finding": "AUTH-001: admin is rejected by can_login",
+            "files": [
+              "auth.py"
+            ]
+          },
+          "api": {
+            "area": "api",
+            "finding": "API-001: successful requests return HTTP 500",
+            "files": [
+              "api.py"
+            ]
+          },
+          "storage": {
+            "area": "storage",
+            "finding": "STORAGE-001: normalize_key preserves case and whitespace",
+            "files": [
+              "storage.py"
+            ]
+          },
+          "tests": {
+            "area": "tests",
+            "finding": "TEST-001: repository tests expose three mismatches",
+            "files": [
+              "tests/test_fixture.py"
+            ]
+          }
+        },
+        "patch": {
+          "files": [
+            "api.py",
+            "auth.py",
+            "storage.py"
+          ],
+          "diff": "--- auth.py\n+++ auth.py\n@@ -1,2 +1,2 @@\n def can_login(role: str) -> bool:\n-    return role == \"user\"\n+    return role in {\"user\", \"admin\"}\n--- api.py\n+++ api.py\n@@ -1,2 +1,2 @@\n def status_code(ok: bool) -> int:\n-    return 500 if ok else 200\n+    return 200 if ok else 500\n--- storage.py\n+++ storage.py\n@@ -1,2 +1,2 @@\n def normalize_key(key: str) -> str:\n-    return key\n+    return key.strip().lower()"
+        },
+        "tests": {
+          "passed": true,
+          "returncode": 0,
+          "tests_run": 3,
+          "failures": [],
+          "result": "OK"
+        },
+        "text": "{\"areas\": [\"auth\", \"api\", \"storage\", \"tests\"], \"initial_tests\": {\"failures\": [], \"passed\": false, \"result\": \"FAILED\", \"returncode\": 1, \"tests_run\": 0}, \"patch\": {\"diff\": \"--- auth.py\\n+++ auth.py\\n@@ -1,2 +1,2 @@\\n def can_login(role: str) -> bool:\\n-    return role == \\\"user\\\"\\n+    return role in {\\\"user\\\", \\\"admin\\\"}\\n--- api.py\\n+++ api.py\\n@@ -1,2 +1,2 @@\\n def status_code(ok: bool) -> int:\\n-    return 500 if ok else 200\\n+    return 200 if ok else 500\\n--- storage.py\\n+++ storage.py\\n@@ -1,2 +1,2 @@\\n def normalize_key(key: str) -> str:\\n-    return key\\n+    return key.strip().lower()\", \"files\": [\"api.py\", \"auth.py\", \"storage.py\"]}, \"reviewers\": {\"api\": {\"area\": \"api\", \"files\": [\"api.py\"], \"finding\": \"API-001: successful requests return HTTP 500\"}, \"auth\": {\"area\": \"auth\", \"files\": [\"auth.py\"], \"finding\": \"AUTH-001: admin is rejected by can_login\"}, \"storage\": {\"area\": \"storage\", \"files\": [\"storage.py\"], \"finding\": \"STORAGE-001: normalize_key preserves case and whitespace\"}, \"tests\": {\"area\": \"tests\", \"files\": [\"tests/test_fixture.py\"], \"finding\": \"TEST-001: repository tests expose three mismatches\"}}, \"tests\": {\"failures\": [], \"passed\": true, \"result\": \"OK\", \"returncode\": 0, \"tests_run\": 3}}",
+        "steps_executed": 1,
+        "resumed_from": 0,
+        "replayed_effects": 0,
+        "checkpoint_step": 1,
+        "output": {
+          "areas": [
+            "auth",
+            "api",
+            "storage",
+            "tests"
+          ],
+          "initial_tests": {
+            "passed": false,
+            "returncode": 1,
+            "tests_run": 0,
+            "failures": [],
+            "result": "FAILED"
+          },
+          "reviewers": {
+            "auth": {
+              "area": "auth",
+              "finding": "AUTH-001: admin is rejected by can_login",
+              "files": [
+                "auth.py"
+              ]
+            },
+            "api": {
+              "area": "api",
+              "finding": "API-001: successful requests return HTTP 500",
+              "files": [
+                "api.py"
+              ]
+            },
+            "storage": {
+              "area": "storage",
+              "finding": "STORAGE-001: normalize_key preserves case and whitespace",
+              "files": [
+                "storage.py"
+              ]
+            },
+            "tests": {
+              "area": "tests",
+              "finding": "TEST-001: repository tests expose three mismatches",
+              "files": [
+                "tests/test_fixture.py"
+              ]
+            }
+          },
+          "patch": {
+            "files": [
+              "api.py",
+              "auth.py",
+              "storage.py"
+            ],
+            "diff": "--- auth.py\n+++ auth.py\n@@ -1,2 +1,2 @@\n def can_login(role: str) -> bool:\n-    return role == \"user\"\n+    return role in {\"user\", \"admin\"}\n--- api.py\n+++ api.py\n@@ -1,2 +1,2 @@\n def status_code(ok: bool) -> int:\n-    return 500 if ok else 200\n+    return 200 if ok else 500\n--- storage.py\n+++ storage.py\n@@ -1,2 +1,2 @@\n def normalize_key(key: str) -> str:\n-    return key\n+    return key.strip().lower()"
+          },
+          "tests": {
+            "passed": true,
+            "returncode": 0,
+            "tests_run": 3,
+            "failures": [],
+            "result": "OK"
+          }
+        },
+        "worker_pid": 26012
+      },
+      "error": null
+    },
+    {
+      "task_id": "demo-reviewer-api",
+      "role": "Reviewer-api",
+      "state": "SUCCEEDED",
+      "retry_count": 0,
+      "result": {
+        "area": "api",
+        "finding": "API-001: successful requests return HTTP 500",
+        "files": [
+          "api.py"
+        ],
+        "text": "{\"area\": \"api\", \"files\": [\"api.py\"], \"finding\": \"API-001: successful requests return HTTP 500\"}",
+        "steps_executed": 1,
+        "resumed_from": 0,
+        "replayed_effects": 0,
+        "checkpoint_step": 1,
+        "output": {
+          "area": "api",
+          "finding": "API-001: successful requests return HTTP 500",
+          "files": [
+            "api.py"
+          ]
+        },
+        "worker_pid": 28180
+      },
+      "error": null
+    },
+    {
+      "task_id": "demo-reviewer-auth",
+      "role": "Reviewer-auth",
+      "state": "SUCCEEDED",
+      "retry_count": 0,
+      "result": {
+        "area": "auth",
+        "finding": "AUTH-001: admin is rejected by can_login",
+        "files": [
+          "auth.py"
+        ],
+        "text": "{\"area\": \"auth\", \"files\": [\"auth.py\"], \"finding\": \"AUTH-001: admin is rejected by can_login\"}",
+        "steps_executed": 1,
+        "resumed_from": 0,
+        "replayed_effects": 0,
+        "checkpoint_step": 1,
+        "output": {
+          "area": "auth",
+          "finding": "AUTH-001: admin is rejected by can_login",
+          "files": [
+            "auth.py"
+          ]
+        },
+        "worker_pid": 28448
+      },
+      "error": null
+    },
+    {
+      "task_id": "demo-reviewer-storage",
+      "role": "Reviewer-storage",
+      "state": "SUCCEEDED",
+      "retry_count": 1,
+      "result": {
+        "area": "storage",
+        "finding": "STORAGE-001: normalize_key preserves case and whitespace",
+        "files": [
+          "storage.py"
+        ],
+        "text": "{\"area\": \"storage\", \"files\": [\"storage.py\"], \"finding\": \"STORAGE-001: normalize_key preserves case and whitespace\"}",
+        "steps_executed": 1,
+        "resumed_from": 0,
+        "replayed_effects": 0,
+        "checkpoint_step": 1,
+        "output": {
+          "area": "storage",
+          "finding": "STORAGE-001: normalize_key preserves case and whitespace",
+          "files": [
+            "storage.py"
+          ]
+        },
+        "worker_pid": 456
+      },
+      "error": null
+    },
+    {
+      "task_id": "demo-reviewer-tests",
+      "role": "Reviewer-tests",
+      "state": "SUCCEEDED",
+      "retry_count": 0,
+      "result": {
+        "area": "tests",
+        "finding": "TEST-001: repository tests expose three mismatches",
+        "files": [
+          "tests/test_fixture.py"
+        ],
+        "text": "{\"area\": \"tests\", \"files\": [\"tests/test_fixture.py\"], \"finding\": \"TEST-001: repository tests expose three mismatches\"}",
+        "steps_executed": 1,
+        "resumed_from": 0,
+        "replayed_effects": 0,
+        "checkpoint_step": 1,
+        "output": {
+          "area": "tests",
+          "finding": "TEST-001: repository tests expose three mismatches",
+          "files": [
+            "tests/test_fixture.py"
+          ]
+        },
+        "worker_pid": 18952
+      },
+      "error": null
+    },
+    {
+      "task_id": "demo-tester",
+      "role": "Tester",
+      "state": "SUCCEEDED",
+      "retry_count": 0,
+      "result": {
+        "passed": true,
+        "returncode": 0,
+        "tests_run": 3,
+        "failures": [],
+        "result": "OK",
+        "text": "{\"failures\": [], \"passed\": true, \"result\": \"OK\", \"returncode\": 0, \"tests_run\": 3}",
+        "steps_executed": 1,
+        "resumed_from": 0,
+        "replayed_effects": 0,
+        "checkpoint_step": 1,
+        "output": {
+          "passed": true,
+          "returncode": 0,
+          "tests_run": 3,
+          "failures": [],
+          "result": "OK"
+        },
+        "worker_pid": 28284
+      },
+      "error": null
+    }
+  ],
+  "trace": "experiments\\evidence\\2026-12-09\\demo\\crash-storage-trace.jsonl",
+  "crash_reviewer": "storage"
+}

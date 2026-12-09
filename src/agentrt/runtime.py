@@ -6,10 +6,11 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, BinaryIO
 
 from agentrt.dag import Dag
 from agentrt.database import TaskStore
@@ -24,6 +25,8 @@ class WorkerHandle:
     task_id: str
     prefix_key: str | None
     process: subprocess.Popen[str]
+    stdout_file: BinaryIO
+    stderr_file: BinaryIO
     started_at: float
 
 
@@ -154,7 +157,7 @@ class Runtime:
                 critical_rank=ranks.get(task.task_id, 1),
             )
             try:
-                process = self._spawn_worker(task, tasks)
+                process, stdout_file, stderr_file = self._spawn_worker(task, tasks)
             except CgroupError as exc:
                 self._fail(
                     task.task_id,
@@ -173,6 +176,8 @@ class Runtime:
                 task_id=task.task_id,
                 prefix_key=task.prefix_key,
                 process=process,
+                stdout_file=stdout_file,
+                stderr_file=stderr_file,
                 started_at=time.monotonic(),
             )
             self.max_observed_running = max(
@@ -184,7 +189,9 @@ class Runtime:
                 pid=process.pid,
             )
 
-    def _spawn_worker(self, task: Task, tasks: list[Task]) -> subprocess.Popen[str]:
+    def _spawn_worker(
+        self, task: Task, tasks: list[Task]
+    ) -> tuple[subprocess.Popen[str], BinaryIO, BinaryIO]:
         payload = dict(task.payload)
         if task.retry_count > 0:
             # Fault injection is one-shot: a recovered task must be allowed to finish.
@@ -209,24 +216,31 @@ class Runtime:
         environment["AGENTRT_DB"] = self.store.path
         if self.trace.path:
             environment["AGENTRT_TRACE"] = self.trace.path
-        process = subprocess.Popen(
-            [sys.executable, "-m", "agentrt.worker"],
-            stdin=subprocess.PIPE,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True,
-            env=environment,
-        )
+        stdout_file = tempfile.TemporaryFile()
+        stderr_file = tempfile.TemporaryFile()
+        try:
+            process = subprocess.Popen(
+                [sys.executable, "-m", "agentrt.worker"],
+                stdin=subprocess.PIPE,
+                stdout=stdout_file,
+                stderr=stderr_file,
+                text=True,
+                env=environment,
+            )
+        except Exception:
+            stdout_file.close()
+            stderr_file.close()
+            raise
         if self.isolation is not None:
             if not self.isolation.enabled:
-                self._discard_process(process)
+                self._discard_process(process, stdout_file, stderr_file)
                 detail = getattr(self.isolation, "setup_error", None)
                 suffix = f": {detail}" if detail else ""
                 raise CgroupError(f"cgroup isolation is not enabled{suffix}")
             try:
                 self.isolation.attach(process.pid, task.task_id)
             except CgroupError:
-                self._discard_process(process)
+                self._discard_process(process, stdout_file, stderr_file)
                 raise
             self.trace.emit(
                 "cgroup_attached",
@@ -243,10 +257,14 @@ class Runtime:
             process.stdin.close()
         except (BrokenPipeError, OSError):
             pass
-        return process
+        return process, stdout_file, stderr_file
 
     @staticmethod
-    def _discard_process(process: subprocess.Popen[str]) -> None:
+    def _discard_process(
+        process: subprocess.Popen[str],
+        stdout_file: BinaryIO,
+        stderr_file: BinaryIO,
+    ) -> None:
         try:
             process.kill()
         except OSError:
@@ -255,7 +273,7 @@ class Runtime:
             process.wait(timeout=2)
         except subprocess.TimeoutExpired:
             pass
-        for stream in (process.stdin, process.stdout, process.stderr):
+        for stream in (process.stdin, stdout_file, stderr_file):
             if stream is not None:
                 try:
                     stream.close()
@@ -299,8 +317,10 @@ class Runtime:
         stderr = ""
         oom_kills = 0
         try:
-            stdout = process.stdout.read() if process.stdout else ""
-            stderr = process.stderr.read() if process.stderr else ""
+            handle.stdout_file.seek(0)
+            stdout = handle.stdout_file.read().decode("utf-8", errors="replace")
+            handle.stderr_file.seek(0)
+            stderr = handle.stderr_file.read().decode("utf-8", errors="replace")
         except OSError:
             pass
         if self.isolation is not None:
@@ -308,7 +328,7 @@ class Runtime:
                 oom_kills = self.isolation.oom_kill_count(handle.task_id)
             except (AttributeError, OSError):
                 oom_kills = 0
-        for stream in (process.stdout, process.stderr):
+        for stream in (handle.stdout_file, handle.stderr_file):
             if stream is not None:
                 try:
                     stream.close()

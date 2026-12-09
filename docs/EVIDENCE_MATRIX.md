@@ -1,6 +1,6 @@
 # Competition Evidence Matrix
 
-Status: v0.5 cgroup/openEuler validation, 2026-12-08.
+Status: v0.6 complete demo, 2026-12-09.
 
 | Requirement | Code | Test / experiment | Demo evidence | Status |
 |---|---|---|---|---|
@@ -10,18 +10,20 @@ Status: v0.5 cgroup/openEuler validation, 2026-12-08.
 | Single-Agent failure isolation and recovery | `runtime.py`, `worker.py`, `isolation.py` | `tests/test_runtime.py`, experiment 4 | `kill_at_step=3` recovery | Implemented |
 | Agent-to-Agent communication | `ipc.py`, `database.py` | `tests/test_ipc.py` | mailbox trace events | Implemented |
 | Domestic OS and cgroup validation | `isolation.py`, `docs/ENV.md` | experiment 5 | Kali and openEuler OOM isolation | Implemented |
-| Complex multi-Agent application | `demo.py` | `tests/test_demo.py` | 8-task code-review demo | Implemented |
+| Complex multi-Agent application | `demo.py`, `demo_tools.py` | `tests/test_demo.py` | patched 8-task code-review demo | Implemented |
 | Main innovation: checkpoint recovery | `worker.py`, `runtime.py`, `database.py` | `tests/test_runtime.py`, experiment 4 | resume at step 2, checkpoint 4 | Implemented |
 | Auxiliary innovation: prefix affinity | `scheduler.py` | `tests/test_scheduler.py`, experiment 2 | `prefix_key="review"` in demo | Implemented |
 
 ## Evidence paths
 
-- Tests: `tests/` (60 tests).
+- Tests: `tests/` (63 tests).
 - Trace: `runtime-trace.jsonl`, `demo-trace.jsonl`, or `--trace` output.
 - Experiments: `experiments/evidence/2026-12-03/continued/summary.csv` and
   `experiments.jsonl`.
 - Linux cgroup evidence: `experiments/evidence/2026-12-08/kali-linux/` and
   `experiments/evidence/2026-12-08/openeuler-24.03/`.
+- Complete demo: `experiments/evidence/2026-12-09/demo/` and
+  `experiments/evidence/2026-12-09/openeuler-demo/`.
 - Interfaces: `docs/INTERFACES.md`.
 - Architecture: `docs/ARCHITECTURE.md`.
 

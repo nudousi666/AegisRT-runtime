@@ -1,5 +1,53 @@
 # Development Log
 
+## 2026-12-09 - Complete code-review demo
+
+Implemented:
+
+- Planner emits four review areas and records the initially failing repository
+  tests.
+- Auth, API, storage, and tests Reviewers return structured findings in parallel.
+- Fixer writes a constrained patch to `auth.py`, `api.py`, and `storage.py` and
+  records a unified diff.
+- Tester executes the generated repository's `unittest` suite instead of
+  returning a MockLLM response as a test result.
+- Reporter combines planner, reviewer, patch, and tester outputs.
+- `--crash-reviewer` kills one Reviewer on its first attempt; Runtime retry
+  completes the demo.
+- `--prefix` and a stable summary digest make independent runs comparable.
+- Worker stdout/stderr use temporary files, removing a large-result pipe
+  deadlock while preserving concurrent execution.
+
+Verification:
+
+```text
+python -m unittest tests.test_demo -v
+Ran 3 tests
+OK
+
+python scripts/run_stage8_demo.py
+all_passed=true
+```
+
+Stage-8 checks:
+
+```text
+initial repository tests failed before patch
+repository tests passed after patch
+four reviewer results returned
+four reviewers observed concurrently
+Reviewer storage crash injected and retried
+baseline and crash-run summary digests match
+```
+
+Evidence:
+
+- `experiments/evidence/2026-12-09/demo/SUMMARY.md`
+- `experiments/evidence/2026-12-09/demo/diff.patch`
+- `experiments/evidence/2026-12-09/demo/baseline-trace.jsonl`
+- `experiments/evidence/2026-12-09/demo/crash-storage-trace.jsonl`
+- `experiments/evidence/2026-12-09/openeuler-demo/SUMMARY.md`
+
 ## 2026-12-08 - cgroup v2 OOM and openEuler validation
 
 Implemented and verified:
@@ -275,5 +323,5 @@ statistical claim; the raw JSONL and CSV are kept so the numbers can be rerun
 and checked.
 
 The cgroup/OOM and openEuler validation formerly listed here was completed on
-2026-12-08. Remaining final-delivery work is the demo video, final report, and
-答辩 rehearsal.
+2026-12-08. The complete Demo was implemented on 2026-12-09. Remaining
+final-delivery work is the recorded demo video, final report, and答辩 rehearsal.

@@ -1,0 +1,129 @@
+{
+  "generated_at": "2026-12-09T11:53:32.424556+00:00",
+  "baseline": {
+    "summary": {
+      "succeeded": 8,
+      "failed": 0,
+      "blocked": 0,
+      "cancelled": 0,
+      "total": 8,
+      "max_observed_running": 4,
+      "scheduler_mode": "critical"
+    },
+    "summary_digest": "750bf6817e36217788d65e1feb5bfde666ceb15dd1417f65d5cc45e5f56a6956",
+    "reviewer_peak": 4
+  },
+  "crash_run": {
+    "summary": {
+      "succeeded": 8,
+      "failed": 0,
+      "blocked": 0,
+      "cancelled": 0,
+      "total": 8,
+      "max_observed_running": 4,
+      "scheduler_mode": "critical"
+    },
+    "summary_digest": "750bf6817e36217788d65e1feb5bfde666ceb15dd1417f65d5cc45e5f56a6956",
+    "reviewer_peak": 4,
+    "events": [
+      {
+        "ts": "2026-12-09T11:53:31.612344+00:00",
+        "event": "worker_crash_injected",
+        "task_id": "demo-reviewer-storage",
+        "step": 1,
+        "pid": 1716
+      },
+      {
+        "ts": "2026-12-09T11:53:31.614619+00:00",
+        "event": "retry_scheduled",
+        "task_id": "demo-reviewer-storage",
+        "retry_count": 1,
+        "checkpoint_step": 0,
+        "error": "worker exited without a valid TASK_RESULT (code 137)"
+      }
+    ]
+  },
+  "context_stats": {
+    "logical_bytes": 875,
+    "physical_bytes": 195,
+    "block_count": 6,
+    "ref_count": 11,
+    "dedup_ratio": 4.487179487179487,
+    "compression_ratio": 4.487179487179487
+  },
+  "report": {
+    "areas": [
+      "auth",
+      "api",
+      "storage",
+      "tests"
+    ],
+    "initial_tests": {
+      "passed": false,
+      "returncode": 1,
+      "tests_run": 3,
+      "failures": [
+        "test_admin_can_login",
+        "test_http_statuses",
+        "test_storage_key_normalization"
+      ],
+      "result": "FAILED"
+    },
+    "reviewers": {
+      "auth": {
+        "area": "auth",
+        "finding": "AUTH-001: admin is rejected by can_login",
+        "files": [
+          "auth.py"
+        ]
+      },
+      "api": {
+        "area": "api",
+        "finding": "API-001: successful requests return HTTP 500",
+        "files": [
+          "api.py"
+        ]
+      },
+      "storage": {
+        "area": "storage",
+        "finding": "STORAGE-001: normalize_key preserves case and whitespace",
+        "files": [
+          "storage.py"
+        ]
+      },
+      "tests": {
+        "area": "tests",
+        "finding": "TEST-001: repository tests expose three mismatches",
+        "files": [
+          "tests/test_fixture.py"
+        ]
+      }
+    },
+    "patch": {
+      "files": [
+        "api.py",
+        "auth.py",
+        "storage.py"
+      ],
+      "diff": "--- auth.py\n+++ auth.py\n@@ -1,2 +1,2 @@\n def can_login(role: str) -> bool:\n-    return role == \"user\"\n+    return role in {\"user\", \"admin\"}\n--- api.py\n+++ api.py\n@@ -1,2 +1,2 @@\n def status_code(ok: bool) -> int:\n-    return 500 if ok else 200\n+    return 200 if ok else 500\n--- storage.py\n+++ storage.py\n@@ -1,2 +1,2 @@\n def normalize_key(key: str) -> str:\n-    return key\n+    return key.strip().lower()"
+    },
+    "tests": {
+      "passed": true,
+      "returncode": 0,
+      "tests_run": 3,
+      "failures": [],
+      "result": "OK"
+    }
+  },
+  "checks": {
+    "end_to_end_succeeded": true,
+    "repository_tests_passed_after_fix": true,
+    "initial_repository_tests_failed": true,
+    "all_four_reviewer_results": true,
+    "four_reviewers_observed": true,
+    "four_reviewers_overlapped": true,
+    "reviewer_crash_recovered": true,
+    "summary_digest_matches": true
+  },
+  "all_passed": true
+}

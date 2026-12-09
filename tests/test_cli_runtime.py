@@ -105,6 +105,36 @@ class AgentctlRuntimeTests(unittest.TestCase):
             self.assertGreater(output["context_stats"]["dedup_ratio"], 1.0)
             self.assertTrue(trace_path.exists())
 
+    def test_demo_cli_recovers_a_crashed_reviewer(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            db_path = Path(temp_dir) / "demo.db"
+            trace_path = Path(temp_dir) / "demo.jsonl"
+            completed = self.run_cli(
+                "--db",
+                str(db_path),
+                "demo",
+                "--max-running",
+                "4",
+                "--trace",
+                str(trace_path),
+                "--crash-reviewer",
+                "storage",
+            )
+
+            self.assertEqual(completed.returncode, 0, completed.stderr)
+            output = json.loads(completed.stdout)
+            self.assertEqual(output["summary"]["succeeded"], 8)
+            self.assertTrue(output["report"]["tests"]["passed"])
+            self.assertEqual(len(output["report"]["reviewers"]), 4)
+            self.assertRegex(output["summary_digest"], r"^[0-9a-f]{64}$")
+            events = [
+                json.loads(line)
+                for line in trace_path.read_text(encoding="utf-8").splitlines()
+            ]
+            names = [event["event"] for event in events]
+            self.assertIn("worker_crash_injected", names)
+            self.assertIn("retry_scheduled", names)
+
 
 
 if __name__ == "__main__":

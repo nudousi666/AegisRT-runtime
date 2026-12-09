@@ -1,10 +1,10 @@
-# AgentRuntime Interfaces v0.5
+# AgentRuntime Interfaces v0.6
 
-Date: 2026-12-08
+Date: 2026-12-09
 
 ## 1. Scope
 
-Version 0.5 implements the core closed loop:
+Version 0.6 implements the core closed loop:
 
 ```text
 submit -> DAG validation -> READY ordering -> independent Worker
@@ -317,7 +317,14 @@ Demo:
 
 ```text
 agentctl [--db PATH] demo [--max-running N] [--trace PATH]
+  [--prefix PREFIX] [--crash-reviewer auth|api|storage|tests]
 ```
+
+The demo creates a temporary repository with three known defects and an
+initially failing test suite. Planner, four Reviewers, Fixer, Tester, and
+Reporter form one DAG. Fixer returns a constrained unified diff, and Tester
+executes the patched repository tests. `--crash-reviewer` injects one one-shot
+Reviewer process crash and relies on Runtime retry.
 
 Cancel:
 

@@ -14,6 +14,12 @@ python scripts/run_experiments.py
 Set `AEGIS_EXPERIMENT_OUT` to write evidence to another directory, for example
 the Kali/openEuler runs under `experiments/evidence/2026-12-08/`.
 
+## `run_stage8_demo.py`
+
+Runs the complete code-review demo twice: once as a baseline and once with a
+Reviewer crash. It writes traces, the patch, both JSON summaries, and a digest
+comparison under `experiments/evidence/2026-12-09/demo/`.
+
 ## `capture_first_stage_evidence.py`
 
 Captures the v0.1 first-stage CLI/test/environment evidence. Kept for history.

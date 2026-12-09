@@ -9,6 +9,13 @@ import sys
 from typing import Any, Callable
 
 from agentrt.database import TaskStore
+from agentrt.demo_tools import (
+    apply_demo_fix,
+    build_demo_report,
+    plan_demo,
+    review_demo,
+    run_demo_tests,
+)
 from agentrt.llm import MockLLM
 from agentrt.models import Task, TaskResult, utc_now
 from agentrt.monitor import TraceWriter
@@ -35,6 +42,41 @@ def effect_key(task_id: str, step: int, tool: str, args: dict[str, Any]) -> str:
 
 def _step_output(step: dict[str, Any], payload: dict[str, Any]) -> dict[str, Any]:
     kind = step.get("kind", "llm")
+    workspace = payload.get("workspace")
+    if kind == "demo_plan":
+        if not isinstance(workspace, str):
+            raise ValueError("demo_plan requires payload.workspace")
+        areas = step.get("areas")
+        if not isinstance(areas, list) or not all(isinstance(area, str) for area in areas):
+            raise ValueError("demo_plan requires a list of review areas")
+        return plan_demo(workspace, areas)
+    if kind == "demo_review":
+        if not isinstance(workspace, str):
+            raise ValueError("demo_review requires payload.workspace")
+        area = step.get("area")
+        if not isinstance(area, str):
+            raise ValueError("demo_review requires step.area")
+        return review_demo(
+            workspace,
+            area,
+            delay_seconds=float(step.get("delay_seconds", 0.1)),
+        )
+    if kind == "demo_fix":
+        if not isinstance(workspace, str):
+            raise ValueError("demo_fix requires payload.workspace")
+        dependency_results = payload.get("_dependency_results", {})
+        if not isinstance(dependency_results, dict):
+            raise ValueError("_dependency_results must be a JSON object")
+        return apply_demo_fix(workspace, dependency_results)
+    if kind == "demo_test":
+        if not isinstance(workspace, str):
+            raise ValueError("demo_test requires payload.workspace")
+        return run_demo_tests(workspace)
+    if kind == "demo_report":
+        dependency_results = payload.get("_dependency_results", {})
+        if not isinstance(dependency_results, dict):
+            raise ValueError("_dependency_results must be a JSON object")
+        return build_demo_report(dependency_results)
     if kind == "llm":
         prompt = step.get("prompt", "")
         if not isinstance(prompt, str):
@@ -228,13 +270,15 @@ def execute_checkpointed(
         text = last_output.get("text")
         if not isinstance(text, str):
             text = json.dumps(last_output, ensure_ascii=False, sort_keys=True)
-        result: dict[str, Any] = {
+        result: dict[str, Any] = dict(last_output)
+        result.update({
             "text": text,
             "steps_executed": max(0, len(steps) - resumed_from),
             "resumed_from": resumed_from,
             "replayed_effects": replayed_effects,
             "checkpoint_step": len(steps),
-        }
+            "output": last_output,
+        })
         trace.emit(
             "worker_finished",
             task_id=task.task_id,

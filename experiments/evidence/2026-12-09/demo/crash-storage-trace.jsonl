@@ -1,0 +1,62 @@
+{"ts": "2026-12-09T03:41:39.860902+00:00", "event": "runtime_started", "task_count": 8}
+{"ts": "2026-12-09T03:41:39.862221+00:00", "event": "task_ready", "task_id": "demo-planner"}
+{"ts": "2026-12-09T03:41:39.863551+00:00", "event": "worker_starting", "task_id": "demo-planner", "prefix_key": null, "critical_rank": 5}
+{"ts": "2026-12-09T03:41:39.875743+00:00", "event": "worker_started", "task_id": "demo-planner", "pid": 23524}
+{"ts": "2026-12-09T03:41:39.999860+00:00", "event": "step_started", "task_id": "demo-planner", "step": 1, "kind": "demo_plan"}
+{"ts": "2026-12-09T03:41:40.138732+00:00", "event": "step_committed", "task_id": "demo-planner", "step": 1, "checkpoint_step": 1}
+{"ts": "2026-12-09T03:41:40.139702+00:00", "event": "worker_finished", "task_id": "demo-planner", "status": "SUCCEEDED", "steps_executed": 1, "resumed_from": 0, "replayed_effects": 0}
+{"ts": "2026-12-09T03:41:40.182160+00:00", "event": "task_succeeded", "task_id": "demo-planner", "worker_pid": 23524, "steps": 1}
+{"ts": "2026-12-09T03:41:40.183327+00:00", "event": "task_ready", "task_id": "demo-reviewer-auth"}
+{"ts": "2026-12-09T03:41:40.184037+00:00", "event": "task_ready", "task_id": "demo-reviewer-api"}
+{"ts": "2026-12-09T03:41:40.184714+00:00", "event": "task_ready", "task_id": "demo-reviewer-storage"}
+{"ts": "2026-12-09T03:41:40.185377+00:00", "event": "task_ready", "task_id": "demo-reviewer-tests"}
+{"ts": "2026-12-09T03:41:40.242585+00:00", "event": "worker_starting", "task_id": "demo-reviewer-auth", "prefix_key": "review", "critical_rank": 4}
+{"ts": "2026-12-09T03:41:40.250191+00:00", "event": "worker_started", "task_id": "demo-reviewer-auth", "pid": 28448}
+{"ts": "2026-12-09T03:41:40.251027+00:00", "event": "worker_starting", "task_id": "demo-reviewer-api", "prefix_key": "review", "critical_rank": 4}
+{"ts": "2026-12-09T03:41:40.262624+00:00", "event": "worker_started", "task_id": "demo-reviewer-api", "pid": 28180}
+{"ts": "2026-12-09T03:41:40.265588+00:00", "event": "worker_starting", "task_id": "demo-reviewer-storage", "prefix_key": "review", "critical_rank": 4}
+{"ts": "2026-12-09T03:41:40.275931+00:00", "event": "worker_started", "task_id": "demo-reviewer-storage", "pid": 28228}
+{"ts": "2026-12-09T03:41:40.277196+00:00", "event": "worker_starting", "task_id": "demo-reviewer-tests", "prefix_key": "review", "critical_rank": 4}
+{"ts": "2026-12-09T03:41:40.287780+00:00", "event": "worker_started", "task_id": "demo-reviewer-tests", "pid": 18952}
+{"ts": "2026-12-09T03:41:40.413078+00:00", "event": "step_started", "task_id": "demo-reviewer-auth", "step": 1, "kind": "demo_review"}
+{"ts": "2026-12-09T03:41:40.424905+00:00", "event": "step_started", "task_id": "demo-reviewer-api", "step": 1, "kind": "demo_review"}
+{"ts": "2026-12-09T03:41:40.437638+00:00", "event": "worker_crash_injected", "task_id": "demo-reviewer-storage", "step": 1, "pid": 28228}
+{"ts": "2026-12-09T03:41:40.447757+00:00", "event": "step_started", "task_id": "demo-reviewer-tests", "step": 1, "kind": "demo_review"}
+{"ts": "2026-12-09T03:41:40.494411+00:00", "event": "retry_scheduled", "task_id": "demo-reviewer-storage", "retry_count": 1, "checkpoint_step": 0, "error": "worker exited without a valid TASK_RESULT (code 137)"}
+{"ts": "2026-12-09T03:41:40.515526+00:00", "event": "step_committed", "task_id": "demo-reviewer-auth", "step": 1, "checkpoint_step": 1}
+{"ts": "2026-12-09T03:41:40.516359+00:00", "event": "worker_finished", "task_id": "demo-reviewer-auth", "status": "SUCCEEDED", "steps_executed": 1, "resumed_from": 0, "replayed_effects": 0}
+{"ts": "2026-12-09T03:41:40.527526+00:00", "event": "step_committed", "task_id": "demo-reviewer-api", "step": 1, "checkpoint_step": 1}
+{"ts": "2026-12-09T03:41:40.528453+00:00", "event": "worker_finished", "task_id": "demo-reviewer-api", "status": "SUCCEEDED", "steps_executed": 1, "resumed_from": 0, "replayed_effects": 0}
+{"ts": "2026-12-09T03:41:40.546889+00:00", "event": "worker_starting", "task_id": "demo-reviewer-storage", "prefix_key": "review", "critical_rank": 4}
+{"ts": "2026-12-09T03:41:40.549937+00:00", "event": "step_committed", "task_id": "demo-reviewer-tests", "step": 1, "checkpoint_step": 1}
+{"ts": "2026-12-09T03:41:40.550813+00:00", "event": "worker_finished", "task_id": "demo-reviewer-tests", "status": "SUCCEEDED", "steps_executed": 1, "resumed_from": 0, "replayed_effects": 0}
+{"ts": "2026-12-09T03:41:40.557137+00:00", "event": "worker_started", "task_id": "demo-reviewer-storage", "pid": 456}
+{"ts": "2026-12-09T03:41:40.558744+00:00", "event": "task_succeeded", "task_id": "demo-reviewer-auth", "worker_pid": 28448, "steps": 1}
+{"ts": "2026-12-09T03:41:40.560122+00:00", "event": "task_succeeded", "task_id": "demo-reviewer-api", "worker_pid": 28180, "steps": 1}
+{"ts": "2026-12-09T03:41:40.612486+00:00", "event": "task_succeeded", "task_id": "demo-reviewer-tests", "worker_pid": 18952, "steps": 1}
+{"ts": "2026-12-09T03:41:40.685574+00:00", "event": "step_started", "task_id": "demo-reviewer-storage", "step": 1, "kind": "demo_review"}
+{"ts": "2026-12-09T03:41:40.787963+00:00", "event": "step_committed", "task_id": "demo-reviewer-storage", "step": 1, "checkpoint_step": 1}
+{"ts": "2026-12-09T03:41:40.788753+00:00", "event": "worker_finished", "task_id": "demo-reviewer-storage", "status": "SUCCEEDED", "steps_executed": 1, "resumed_from": 0, "replayed_effects": 0}
+{"ts": "2026-12-09T03:41:40.818956+00:00", "event": "task_succeeded", "task_id": "demo-reviewer-storage", "worker_pid": 456, "steps": 1}
+{"ts": "2026-12-09T03:41:40.820322+00:00", "event": "task_ready", "task_id": "demo-fixer"}
+{"ts": "2026-12-09T03:41:40.872357+00:00", "event": "worker_starting", "task_id": "demo-fixer", "prefix_key": "review", "critical_rank": 3}
+{"ts": "2026-12-09T03:41:40.880057+00:00", "event": "worker_started", "task_id": "demo-fixer", "pid": 23248}
+{"ts": "2026-12-09T03:41:40.992449+00:00", "event": "step_started", "task_id": "demo-fixer", "step": 1, "kind": "demo_fix"}
+{"ts": "2026-12-09T03:41:40.995692+00:00", "event": "step_committed", "task_id": "demo-fixer", "step": 1, "checkpoint_step": 1}
+{"ts": "2026-12-09T03:41:40.996468+00:00", "event": "worker_finished", "task_id": "demo-fixer", "status": "SUCCEEDED", "steps_executed": 1, "resumed_from": 0, "replayed_effects": 0}
+{"ts": "2026-12-09T03:41:41.034407+00:00", "event": "task_succeeded", "task_id": "demo-fixer", "worker_pid": 23248, "steps": 1}
+{"ts": "2026-12-09T03:41:41.035845+00:00", "event": "task_ready", "task_id": "demo-tester"}
+{"ts": "2026-12-09T03:41:41.087698+00:00", "event": "worker_starting", "task_id": "demo-tester", "prefix_key": "review", "critical_rank": 2}
+{"ts": "2026-12-09T03:41:41.095802+00:00", "event": "worker_started", "task_id": "demo-tester", "pid": 28284}
+{"ts": "2026-12-09T03:41:41.208726+00:00", "event": "step_started", "task_id": "demo-tester", "step": 1, "kind": "demo_test"}
+{"ts": "2026-12-09T03:41:41.354542+00:00", "event": "step_committed", "task_id": "demo-tester", "step": 1, "checkpoint_step": 1}
+{"ts": "2026-12-09T03:41:41.355470+00:00", "event": "worker_finished", "task_id": "demo-tester", "status": "SUCCEEDED", "steps_executed": 1, "resumed_from": 0, "replayed_effects": 0}
+{"ts": "2026-12-09T03:41:41.403126+00:00", "event": "task_succeeded", "task_id": "demo-tester", "worker_pid": 28284, "steps": 1}
+{"ts": "2026-12-09T03:41:41.404670+00:00", "event": "task_ready", "task_id": "demo-reporter"}
+{"ts": "2026-12-09T03:41:41.456604+00:00", "event": "worker_starting", "task_id": "demo-reporter", "prefix_key": "review", "critical_rank": 1}
+{"ts": "2026-12-09T03:41:41.604945+00:00", "event": "worker_started", "task_id": "demo-reporter", "pid": 26012}
+{"ts": "2026-12-09T03:41:41.607958+00:00", "event": "step_started", "task_id": "demo-reporter", "step": 1, "kind": "demo_report"}
+{"ts": "2026-12-09T03:41:41.608953+00:00", "event": "step_committed", "task_id": "demo-reporter", "step": 1, "checkpoint_step": 1}
+{"ts": "2026-12-09T03:41:41.609624+00:00", "event": "worker_finished", "task_id": "demo-reporter", "status": "SUCCEEDED", "steps_executed": 1, "resumed_from": 0, "replayed_effects": 0}
+{"ts": "2026-12-09T03:41:41.657368+00:00", "event": "task_succeeded", "task_id": "demo-reporter", "worker_pid": 26012, "steps": 1}
+{"ts": "2026-12-09T03:41:41.658942+00:00", "event": "runtime_finished", "succeeded": 8, "failed": 0, "blocked": 0, "cancelled": 0, "total": 8, "max_observed_running": 4, "scheduler_mode": "critical"}

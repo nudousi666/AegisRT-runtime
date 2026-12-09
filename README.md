@@ -33,7 +33,7 @@ recovery, plus a deterministic code-review demo and reproducible experiments.
   Windows the cgroup hook is a safe no-op.
 - `agentctl` commands for single-task runs, DAG runs, status, cancellation, and
   the demo.
-- 60 automated tests covering DAG, scheduler, IPC, context, checkpoint, effect,
+- 63 automated tests covering DAG, scheduler, IPC, context, checkpoint, effect,
   replay, failure propagation, timeout, CLI, and demo.
 
 Not implemented in this stage: a real LLM as a required dependency, a web UI,
@@ -57,7 +57,7 @@ src/agentrt/
   isolation.py     optional cgroup v2
   cli.py           agentctl
   demo.py          deterministic code-review application
-tests/             60 unit/integration tests
+tests/             63 unit/integration tests
 docs/              interfaces, architecture, environment, dev log
 experiments/       reproducible experiments and raw JSONL/CSV
 scripts/           demo, experiments, environment helpers
@@ -111,12 +111,22 @@ effect journal returns the committed result instead of calling the tool again.
 ## Code-review demo
 
 ```powershell
-python -m agentrt.cli --db demo.db demo --max-running 4 --trace demo-trace.jsonl
+python -m agentrt.cli --db demo.db demo --max-running 4 `
+  --trace demo-trace.jsonl --prefix demo
+
+python -m agentrt.cli --db demo-crash.db demo --max-running 4 `
+  --trace demo-crash-trace.jsonl --prefix demo `
+  --crash-reviewer storage
 ```
 
 The demo creates a Planner, four parallel Reviewers sharing a forked context,
-a Fixer that aggregates the findings, a Tester, and a Reporter. It finishes with
-8/8 tasks `SUCCEEDED` and records context dedup statistics.
+a Fixer that writes a controlled patch, a Tester that executes the generated
+repository's tests, and a Reporter. It starts with failing repository tests,
+finishes with 8/8 tasks `SUCCEEDED`, and records context dedup statistics.
+
+The optional `--crash-reviewer` value kills one Reviewer on its first attempt.
+Runtime retry resumes automatically and produces the same deterministic summary
+digest as the baseline run.
 
 ## Experiments
 
@@ -130,6 +140,12 @@ The five experiments are serial/concurrent makespan, FIFO/critical-path
 scheduling, context dedup, checkpoint recovery, and cgroup OOM isolation. The
 cgroup experiment has real Kali and openEuler runs under
 `experiments/evidence/2026-12-08/`.
+
+Complete stage-8 demo evidence:
+
+```powershell
+python scripts/run_stage8_demo.py
+```
 
 ## Design rules
 

@@ -1,0 +1,18 @@
+--- auth.py
++++ auth.py
+@@ -1,2 +1,2 @@
+ def can_login(role: str) -> bool:
+-    return role == "user"
++    return role in {"user", "admin"}
+--- api.py
++++ api.py
+@@ -1,2 +1,2 @@
+ def status_code(ok: bool) -> int:
+-    return 500 if ok else 200
++    return 200 if ok else 500
+--- storage.py
++++ storage.py
+@@ -1,2 +1,2 @@
+ def normalize_key(key: str) -> str:
+-    return key
++    return key.strip().lower()

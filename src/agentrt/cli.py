@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any, Sequence
 
 from agentrt.database import TaskStore
-from agentrt.demo import run_demo
+from agentrt.demo import REVIEW_AREAS, run_demo
 from agentrt.isolation import CgroupIsolation
 from agentrt.models import AgentState, Task, TaskResult
 from agentrt.runtime import Runtime
@@ -237,6 +237,8 @@ def build_parser() -> argparse.ArgumentParser:
     demo = subparsers.add_parser("demo", help="run the deterministic code-review demo")
     demo.add_argument("--max-running", type=int, default=4)
     demo.add_argument("--trace", default="demo-trace.jsonl")
+    demo.add_argument("--prefix", default="demo")
+    demo.add_argument("--crash-reviewer", choices=REVIEW_AREAS)
 
     cancel = subparsers.add_parser("cancel", help="cancel a pending task")
     cancel.add_argument("task_id")
@@ -273,6 +275,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                     store,
                     max_running=args.max_running,
                     trace_path=args.trace,
+                    prefix=args.prefix,
+                    crash_reviewer=args.crash_reviewer,
                 )
                 print(json.dumps(payload, ensure_ascii=False))
                 summary = payload["summary"]
