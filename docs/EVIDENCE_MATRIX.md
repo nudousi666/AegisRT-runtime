@@ -26,6 +26,7 @@ Status: v0.7 repeated experiments, 2026-12-12.
   `experiments/evidence/2026-12-09/openeuler-demo/`.
 - Repeated experiments: `experiments/evidence/2026-12-12/stage9/`.
 - Clean-check evidence: `experiments/evidence/2026-12-12/clean-check/`.
+- Clean-clone evidence: `experiments/evidence/2026-12-12/clean-clone-check/`.
 - Submission scan: `experiments/evidence/2026-12-12/submission-check/`.
 - Interfaces: `docs/INTERFACES.md`.
 - Architecture: `docs/ARCHITECTURE.md`.
