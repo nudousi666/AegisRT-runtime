@@ -6,6 +6,7 @@ from __future__ import annotations
 import csv
 import json
 import os
+import statistics
 import sys
 import time
 from datetime import datetime
@@ -86,13 +87,22 @@ def exp2_scheduler() -> None:
         trace = RAW / f"exp2-{variant}.jsonl"
         reset(db)
         reset(trace)
+        created_at: dict[str, str] = {}
         with TaskStore(db) as store:
             # Submitted first so FIFO starts the short tasks first.
             for task_id in ("short-1", "short-2", "short-3"):
-                store.create(make_task(task_id, delay=0.15))
-            store.create(make_task("chain-a", delay=0.15))
-            store.create(make_task("chain-b", delay=0.15, deps=("chain-a",)))
-            store.create(make_task("chain-c", delay=0.15, deps=("chain-b",)))
+                task = make_task(task_id, delay=0.15)
+                created_at[task_id] = task.created_at
+                store.create(task)
+            chain_a = make_task("chain-a", delay=0.15)
+            created_at["chain-a"] = chain_a.created_at
+            store.create(chain_a)
+            chain_b = make_task("chain-b", delay=0.15, deps=("chain-a",))
+            created_at["chain-b"] = chain_b.created_at
+            store.create(chain_b)
+            chain_c = make_task("chain-c", delay=0.15, deps=("chain-b",))
+            created_at["chain-c"] = chain_c.created_at
+            store.create(chain_c)
             started = time.perf_counter()
             summary = Runtime(
                 store,
@@ -104,17 +114,39 @@ def exp2_scheduler() -> None:
             ).run_all()
             elapsed = time.perf_counter() - started
         first = ""
+        wait_seconds: list[float] = []
         try:
             with trace.open(encoding="utf-8") as handle:
                 for line in handle:
                     event = json.loads(line)
                     if event["event"] == "worker_started":
                         first = event["task_id"]
-                        break
+                        started = datetime.fromisoformat(event["ts"])
+                        submitted = datetime.fromisoformat(
+                            created_at[event["task_id"]]
+                        )
+                        wait_seconds.append((started - submitted).total_seconds())
         except FileNotFoundError:
             pass
         record("exp2_scheduler", variant, "makespan", round(elapsed, 4), "s", f"succeeded={summary['succeeded']}")
         record("exp2_scheduler", variant, "first_started", first, "task_id")
+        if wait_seconds:
+            ordered = sorted(wait_seconds)
+            p95_index = min(len(ordered) - 1, max(0, int(0.95 * len(ordered) + 0.999) - 1))
+            record(
+                "exp2_scheduler",
+                variant,
+                "mean_wait",
+                round(statistics.mean(wait_seconds), 4),
+                "s",
+            )
+            record(
+                "exp2_scheduler",
+                variant,
+                "p95_wait",
+                round(ordered[p95_index], 4),
+                "s",
+            )
 
 
 def exp3_context() -> None:

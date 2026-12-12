@@ -1,10 +1,10 @@
-# AgentRuntime Interfaces v0.6
+# AgentRuntime Interfaces v0.7
 
-Date: 2026-12-09
+Date: 2026-12-12
 
 ## 1. Scope
 
-Version 0.6 implements the core closed loop:
+Version 0.7 implements the core closed loop:
 
 ```text
 submit -> DAG validation -> READY ordering -> independent Worker

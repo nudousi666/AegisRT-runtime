@@ -1,0 +1,145 @@
+test_cancel_pending_task (test_cli.AgentctlTests.test_cancel_pending_task) ... ok
+
+test_completed_task_cannot_be_cancelled (test_cli.AgentctlTests.test_completed_task_cannot_be_cancelled) ... ok
+
+test_duplicate_submission_keeps_the_first_task (test_cli.AgentctlTests.test_duplicate_submission_keeps_the_first_task) ... ok
+
+test_interrupted_worker_becomes_cancelled (test_cli.AgentctlTests.test_interrupted_worker_becomes_cancelled) ... ok
+
+test_malformed_worker_output_becomes_failed (test_cli.AgentctlTests.test_malformed_worker_output_becomes_failed) ... ok
+
+test_submit_then_run_reaches_succeeded (test_cli.AgentctlTests.test_submit_then_run_reaches_succeeded) ... ok
+
+test_unknown_task_returns_nonzero_exit (test_cli.AgentctlTests.test_unknown_task_returns_nonzero_exit) ... ok
+
+test_worker_timeout_becomes_failed (test_cli.AgentctlTests.test_worker_timeout_becomes_failed) ... ok
+
+test_worker_without_result_becomes_failed (test_cli.AgentctlTests.test_worker_without_result_becomes_failed) ... ok
+
+test_cycle_is_reported_without_starting_workers (test_cli_runtime.AgentctlRuntimeTests.test_cycle_is_reported_without_starting_workers) ... ok
+
+test_demo_cli_recovers_a_crashed_reviewer (test_cli_runtime.AgentctlRuntimeTests.test_demo_cli_recovers_a_crashed_reviewer) ... ok
+
+test_demo_command_finishes_eight_tasks (test_cli_runtime.AgentctlRuntimeTests.test_demo_command_finishes_eight_tasks) ... ok
+
+test_run_all_and_status (test_cli_runtime.AgentctlRuntimeTests.test_run_all_and_status) ... ok
+
+test_fork_does_not_mutate_parent (test_context.ContextStoreTests.test_fork_does_not_mutate_parent) ... ok
+
+test_large_text_is_compressed (test_context.ContextStoreTests.test_large_text_is_compressed) ... ok
+
+test_same_content_is_stored_once (test_context.ContextStoreTests.test_same_content_is_stored_once) ... ok
+
+test_shared_block_is_counted_once_in_physical_bytes (test_context.ContextStoreTests.test_shared_block_is_counted_once_in_physical_bytes) ... ok
+
+test_critical_rank_prefers_long_downstream_chain (test_dag.DagTests.test_critical_rank_prefers_long_downstream_chain) ... ok
+
+test_cycle_is_rejected (test_dag.DagTests.test_cycle_is_rejected) ... ok
+
+test_missing_dependency_is_rejected (test_dag.DagTests.test_missing_dependency_is_rejected) ... ok
+
+test_ready_and_blocked_propagation (test_dag.DagTests.test_ready_and_blocked_propagation) ... ok
+
+test_create_rejects_duplicate_task_id (test_database.TaskStoreTests.test_create_rejects_duplicate_task_id) ... ok
+
+test_missing_task_returns_none (test_database.TaskStoreTests.test_missing_task_returns_none) ... ok
+
+test_record_persists_result_and_error (test_database.TaskStoreTests.test_record_persists_result_and_error) ... ok
+
+test_task_survives_a_new_store_instance (test_database.TaskStoreTests.test_task_survives_a_new_store_instance) ... ok
+
+test_code_review_demo_runs_real_patch_and_repository_tests (test_demo.DemoTests.test_code_review_demo_runs_real_patch_and_repository_tests) ... ok
+
+test_reviewer_crash_is_retried_and_demo_still_completes (test_demo.DemoTests.test_reviewer_crash_is_retried_and_demo_still_completes) ... ok
+
+test_two_demo_runs_have_identical_summary_digest (test_demo.DemoTests.test_two_demo_runs_have_identical_summary_digest) ... ok
+
+test_numeric_aggregate_reports_median_and_p95 (test_experiment_suite.ExperimentStatisticsTests.test_numeric_aggregate_reports_median_and_p95) ... ok
+
+test_p95_uses_nearest_rank (test_experiment_suite.ExperimentStatisticsTests.test_p95_uses_nearest_rank) ... ok
+
+test_text_aggregate_keeps_raw_values_without_fake_numeric_stats (test_experiment_suite.ExperimentStatisticsTests.test_text_aggregate_keeps_raw_values_without_fake_numeric_stats) ... ok
+
+test_ack_removes_message_from_pending (test_ipc.MailboxTests.test_ack_removes_message_from_pending) ... ok
+
+test_dedupe_key_returns_same_message (test_ipc.MailboxTests.test_dedupe_key_returns_same_message) ... ok
+
+test_unacked_message_survives_a_new_store_instance (test_ipc.MailboxTests.test_unacked_message_survives_a_new_store_instance) ... ok
+
+test_non_linux_host_is_a_safe_noop (test_isolation.IsolationTests.test_non_linux_host_is_a_safe_noop) ... ok
+
+test_default_output_is_hello (test_llm.MockLLMTests.test_default_output_is_hello) ... ok
+
+test_non_string_prompt_is_rejected (test_llm.MockLLMTests.test_non_string_prompt_is_rejected) ... ok
+
+test_output_is_deterministic (test_llm.MockLLMTests.test_output_is_deterministic) ... ok
+
+test_control_block_copies_task_identity_and_attaches_pid (test_models.AgentControlBlockTests.test_control_block_copies_task_identity_and_attaches_pid) ... ok
+
+test_control_block_uses_same_transition_rules (test_models.AgentControlBlockTests.test_control_block_uses_same_transition_rules) ... ok
+
+test_from_dict_rejects_invalid_state_value (test_models.AgentStateTests.test_from_dict_rejects_invalid_state_value) ... ok
+
+test_from_dict_rejects_unknown_fields (test_models.AgentStateTests.test_from_dict_rejects_unknown_fields) ... ok
+
+test_illegal_transition_does_not_mutate_task (test_models.AgentStateTests.test_illegal_transition_does_not_mutate_task) ... ok
+
+test_payload_must_be_json_object (test_models.AgentStateTests.test_payload_must_be_json_object) ... ok
+
+test_same_state_transition_is_rejected (test_models.AgentStateTests.test_same_state_transition_is_rejected) ... ok
+
+test_single_task_success_path_is_allowed (test_models.AgentStateTests.test_single_task_success_path_is_allowed) ... ok
+
+test_task_round_trip_preserves_public_fields (test_models.AgentStateTests.test_task_round_trip_preserves_public_fields) ... ok
+
+test_terminal_state_cannot_transition (test_models.AgentStateTests.test_terminal_state_cannot_transition) ... ok
+
+test_failed_result_requires_error (test_models.TaskResultTests.test_failed_result_requires_error) ... ok
+
+test_success_result_round_trip (test_models.TaskResultTests.test_success_result_round_trip) ... ok
+
+test_parallel_processes_write_complete_jsonl_lines (test_monitor.TraceConcurrencyTests.test_parallel_processes_write_complete_jsonl_lines) ... ok
+
+test_cgroup_attach_failure_fails_task_instead_of_running_unisolated (test_runtime.RuntimeTests.test_cgroup_attach_failure_fails_task_instead_of_running_unisolated) ... ok
+
+test_cgroup_failure_does_not_stop_unrelated_task (test_runtime.RuntimeTests.test_cgroup_failure_does_not_stop_unrelated_task) ... ok
+
+test_checkpoint_resumes_after_third_step_kill (test_runtime.RuntimeTests.test_checkpoint_resumes_after_third_step_kill) ... ok
+
+test_cycle_is_rejected_before_workers_start (test_runtime.RuntimeTests.test_cycle_is_rejected_before_workers_start) ... ok
+
+test_dag_runs_to_completion_with_concurrency_limit (test_runtime.RuntimeTests.test_dag_runs_to_completion_with_concurrency_limit) ... ok
+
+test_effect_journal_prevents_duplicate_tool_call (test_runtime.RuntimeTests.test_effect_journal_prevents_duplicate_tool_call) ... ok
+
+test_failure_propagates_to_transitive_descendants (test_runtime.RuntimeTests.test_failure_propagates_to_transitive_descendants) ... ok
+
+test_fifo_and_critical_start_different_tasks (test_runtime.RuntimeTests.test_fifo_and_critical_start_different_tasks) ... ok
+
+test_trace_records_retry_and_checkpoint (test_runtime.RuntimeTests.test_trace_records_retry_and_checkpoint) ... ok
+
+test_worker_protocol_uses_utf8_under_utf8_parent_environment (test_runtime.RuntimeTests.test_worker_protocol_uses_utf8_under_utf8_parent_environment) ... ok
+
+test_worker_timeout_becomes_failed (test_runtime.RuntimeTests.test_worker_timeout_becomes_failed) ... ok
+
+test_critical_path_beats_priority_and_arrival (test_scheduler.SchedulerTests.test_critical_path_beats_priority_and_arrival) ... ok
+
+test_prefix_match_is_second_level (test_scheduler.SchedulerTests.test_prefix_match_is_second_level) ... ok
+
+test_priority_then_arrival_then_id (test_scheduler.SchedulerTests.test_priority_then_arrival_then_id) ... ok
+
+test_malformed_json_exits_without_a_result_envelope (test_worker.WorkerProcessTests.test_malformed_json_exits_without_a_result_envelope) ... ok
+
+test_worker_converts_bad_prompt_to_failed_result (test_worker.WorkerProcessTests.test_worker_converts_bad_prompt_to_failed_result) ... ok
+
+test_worker_runs_in_independent_process_and_returns_result (test_worker.WorkerProcessTests.test_worker_runs_in_independent_process_and_returns_result) ... ok
+
+
+
+----------------------------------------------------------------------
+
+Ran 68 tests in 26.785s
+
+
+
+OK

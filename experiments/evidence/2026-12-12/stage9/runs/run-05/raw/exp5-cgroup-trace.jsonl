@@ -1,0 +1,16 @@
+{"ts": "2026-12-12T22:13:36.362270+00:00", "event": "runtime_started", "task_count": 2}
+{"ts": "2026-12-12T22:13:36.363112+00:00", "event": "task_ready", "task_id": "oom"}
+{"ts": "2026-12-12T22:13:36.363810+00:00", "event": "task_ready", "task_id": "healthy"}
+{"ts": "2026-12-12T22:13:36.364480+00:00", "event": "worker_starting", "task_id": "oom", "prefix_key": null, "critical_rank": 1}
+{"ts": "2026-12-12T22:13:36.370120+00:00", "event": "cgroup_attached", "task_id": "oom", "pid": 1509, "cgroup_path": "/sys/fs/cgroup/aegisrt-exp5-1482-1797113616/task-cd2452db7d582ea2", "memory_max": "64M", "pids_max": "16", "cpu_weight": "100"}
+{"ts": "2026-12-12T22:13:36.372683+00:00", "event": "worker_started", "task_id": "oom", "pid": 1509}
+{"ts": "2026-12-12T22:13:36.373213+00:00", "event": "worker_starting", "task_id": "healthy", "prefix_key": null, "critical_rank": 1}
+{"ts": "2026-12-12T22:13:36.384101+00:00", "event": "cgroup_attached", "task_id": "healthy", "pid": 1510, "cgroup_path": "/sys/fs/cgroup/aegisrt-exp5-1482-1797113616/task-87695fdac81728b9", "memory_max": "64M", "pids_max": "16", "cpu_weight": "100"}
+{"ts": "2026-12-12T22:13:36.390025+00:00", "event": "worker_started", "task_id": "healthy", "pid": 1510}
+{"ts": "2026-12-12T22:13:36.421079+00:00", "event": "step_started", "task_id": "oom", "step": 1, "kind": "tool"}
+{"ts": "2026-12-12T22:13:36.435391+00:00", "event": "step_started", "task_id": "healthy", "step": 1, "kind": "llm"}
+{"ts": "2026-12-12T22:13:36.436920+00:00", "event": "step_committed", "task_id": "healthy", "step": 1, "checkpoint_step": 1}
+{"ts": "2026-12-12T22:13:36.437486+00:00", "event": "worker_finished", "task_id": "healthy", "status": "SUCCEEDED", "steps_executed": 1, "resumed_from": 0, "replayed_effects": 0}
+{"ts": "2026-12-12T22:13:36.447676+00:00", "event": "task_failed", "task_id": "oom", "error": "worker terminated by cgroup OOM (code -9, oom_kill=1)", "retry_count": 1}
+{"ts": "2026-12-12T22:13:36.449045+00:00", "event": "task_succeeded", "task_id": "healthy", "worker_pid": 1510, "steps": 1}
+{"ts": "2026-12-12T22:13:36.449731+00:00", "event": "runtime_finished", "succeeded": 1, "failed": 1, "blocked": 0, "cancelled": 0, "total": 2, "max_observed_running": 2, "scheduler_mode": "critical"}

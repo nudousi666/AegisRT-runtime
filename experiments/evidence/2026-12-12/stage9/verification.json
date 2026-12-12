@@ -1,0 +1,15 @@
+{
+  "source_run_count": 5,
+  "source_row_count": 175,
+  "aggregate_row_count": 35,
+  "checks": {
+    "five_complete_runs": true,
+    "per_run_jsonl_matches_runs_jsonl": true,
+    "aggregates_match_raw_numeric_values": true,
+    "python_hash_seed_fixed": true,
+    "cgroup_v2_recorded": true,
+    "at_least_two_charts": true,
+    "cgroup_pass_samples": true
+  },
+  "all_passed": true
+}

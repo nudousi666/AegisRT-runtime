@@ -60,12 +60,14 @@ class Runtime:
         self.poll_interval = poll_interval
         self.isolation = isolation
         self._running: dict[str, WorkerHandle] = {}
+        self.completed_results: dict[str, dict[str, Any]] = {}
         self.max_observed_running = 0
 
     # ------------------------------------------------------------------
     # Public entry point
     # ------------------------------------------------------------------
     def run_all(self) -> dict[str, Any]:
+        self.completed_results = {}
         tasks = self.store.list_tasks()
         if not tasks:
             return {"succeeded": 0, "failed": 0, "blocked": 0, "cancelled": 0}
@@ -213,6 +215,8 @@ class Runtime:
         environment["PYTHONPATH"] = (
             f"{source_root}{os.pathsep}{existing}" if existing else source_root
         )
+        environment["PYTHONIOENCODING"] = "utf-8"
+        environment["PYTHONUTF8"] = "1"
         environment["AGENTRT_DB"] = self.store.path
         if self.trace.path:
             environment["AGENTRT_TRACE"] = self.trace.path
@@ -225,6 +229,7 @@ class Runtime:
                 stdout=stdout_file,
                 stderr=stderr_file,
                 text=True,
+                encoding="utf-8",
                 env=environment,
             )
         except Exception:
@@ -382,6 +387,7 @@ class Runtime:
         persisted = dict(result.result or {})
         persisted["worker_pid"] = result.worker_pid
         self.store.set_result(task.task_id, persisted)
+        self.completed_results[task.task_id] = persisted
         self.trace.emit(
             "task_succeeded",
             task_id=task.task_id,

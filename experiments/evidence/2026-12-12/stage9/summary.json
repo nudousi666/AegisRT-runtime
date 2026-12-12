@@ -1,0 +1,24 @@
+{
+  "generated_at": "2026-12-12T22:13:36.466003+00:00",
+  "runs": 5,
+  "checks": {
+    "all_runs_completed": true,
+    "five_runs_per_metric": true,
+    "cgroup_completed_on_all_runs": true,
+    "oom_other_agent_survived_all_runs": true
+  },
+  "all_passed": true,
+  "headline": {
+    "serial_makespan_median_s": 0.8734,
+    "concurrent_makespan_median_s": 0.2739,
+    "concurrent_speedup": 3.1888,
+    "fifo_makespan_median_s": 0.8947,
+    "critical_makespan_median_s": 0.8919,
+    "fifo_mean_wait_median_s": 0.3991,
+    "critical_mean_wait_median_s": 0.3973,
+    "context_dedup_ratio_median": 184.5351,
+    "checkpoint_resumed_from_median": 2.0,
+    "checkpoint_steps_executed_median": 2.0,
+    "cgroup_oom_kills_median": 1.0
+  }
+}

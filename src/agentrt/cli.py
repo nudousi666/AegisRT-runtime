@@ -28,6 +28,8 @@ def _worker_environment() -> dict[str, str]:
     environment["PYTHONPATH"] = (
         f"{source_root}{os.pathsep}{existing}" if existing else source_root
     )
+    environment["PYTHONIOENCODING"] = "utf-8"
+    environment["PYTHONUTF8"] = "1"
     return environment
 
 
@@ -115,6 +117,7 @@ def run_task(
             input=json.dumps(task.to_dict(), ensure_ascii=False),
             capture_output=True,
             text=True,
+            encoding="utf-8",
             timeout=timeout_seconds,
             env=_worker_environment(),
             check=False,

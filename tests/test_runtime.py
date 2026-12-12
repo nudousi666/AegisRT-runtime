@@ -1,7 +1,9 @@
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from agentrt.dag import DagError
 from agentrt.database import TaskStore
@@ -22,6 +24,30 @@ def task(task_id, **overrides):
 
 
 class RuntimeTests(unittest.TestCase):
+    def test_worker_protocol_uses_utf8_under_utf8_parent_environment(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            with TaskStore(Path(temp_dir) / "runtime.db") as store:
+                store.create(
+                    task(
+                        "unicode",
+                        payload={"prompt": "你好", "delay_seconds": 0},
+                    )
+                )
+                with mock.patch.dict(
+                    os.environ,
+                    {"PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1"},
+                ):
+                    summary = Runtime(
+                        store,
+                        max_running=1,
+                        timeout_seconds=10,
+                        max_retries=0,
+                    ).run_all()
+                record = store.get_record("unicode")
+
+        self.assertEqual(summary["succeeded"], 1)
+        self.assertEqual(record.result["text"], "你好")
+
     def test_cgroup_attach_failure_fails_task_instead_of_running_unisolated(self):
         class FailingIsolation:
             enabled = True

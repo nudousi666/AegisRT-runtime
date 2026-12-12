@@ -7,8 +7,8 @@ https://repo.openeuler.org/openEuler-24.03-LTS/virtual_machine_img/x86_64/openEu
 SHA-256 c6af522d36d659b66da668cc4eb86b032a9cff05a95a0e37505a63e70ed585dc
 ```
 
-The project SSH public key was injected into
-`/root/.ssh/authorized_keys` offline before the qcow2 image was converted to
+The project SSH public key was injected into the root user's
+`.ssh/authorized_keys` offline before the qcow2 image was converted to
 `monolithicSparse` VMDK with `qemu-img`.
 
 VMware configuration:

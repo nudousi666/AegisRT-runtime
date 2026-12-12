@@ -33,7 +33,7 @@ recovery, plus a deterministic code-review demo and reproducible experiments.
   Windows the cgroup hook is a safe no-op.
 - `agentctl` commands for single-task runs, DAG runs, status, cancellation, and
   the demo.
-- 63 automated tests covering DAG, scheduler, IPC, context, checkpoint, effect,
+- 68 automated tests covering DAG, scheduler, IPC, context, checkpoint, effect,
   replay, failure propagation, timeout, CLI, and demo.
 
 Not implemented in this stage: a real LLM as a required dependency, a web UI,
@@ -57,7 +57,7 @@ src/agentrt/
   isolation.py     optional cgroup v2
   cli.py           agentctl
   demo.py          deterministic code-review application
-tests/             63 unit/integration tests
+tests/             68 unit/integration tests
 docs/              interfaces, architecture, environment, dev log
 experiments/       reproducible experiments and raw JSONL/CSV
 scripts/           demo, experiments, environment helpers
@@ -146,6 +146,29 @@ Complete stage-8 demo evidence:
 ```powershell
 python scripts/run_stage8_demo.py
 ```
+
+Repeated experiment suite:
+
+```powershell
+python scripts/run_experiment_suite.py --runs 5
+python scripts/verify_experiment_evidence.py
+```
+
+One-command clean-check:
+
+```powershell
+python scripts/run_all_checks.py
+```
+
+Final project documents are under `docs/`, including the project overview,
+process log, experiment report, defense outline, video script, and AI-use notes.
+
+- `docs/项目文档.md`
+- `docs/过程文档.md`
+- `docs/实验报告.md`
+- `docs/答辩提纲.md`
+- `docs/DEMO_SCRIPT.md`
+- `docs/AI_USAGE.md`
 
 ## Design rules
 

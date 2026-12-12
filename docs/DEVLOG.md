@@ -1,5 +1,30 @@
 # Development Log
 
+## 2026-12-12 - Repeated experiments and final documentation
+
+Completed:
+
+- added a five-run experiment supervisor with fixed `PYTHONHASHSEED`;
+- added nearest-rank P95 and median aggregation;
+- added FIFO/critical-path queue waiting-time metrics;
+- added data-backed SVG charts;
+- added an independent verifier linking every aggregate to per-run JSONL;
+- added one-command test-and-demo verification;
+- added project, process, experiment, defense, video, AI-use, and submission
+  documents;
+- sanitized historical local absolute paths in saved evidence.
+
+Stage-9 result:
+
+```text
+5 complete runs
+175 source observations
+35 aggregate metrics
+verification all_passed=true
+```
+
+Current remaining delivery item is the human-recorded 10-12 minute video.
+
 ## 2026-12-09 - Complete code-review demo
 
 Implemented:

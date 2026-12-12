@@ -129,15 +129,15 @@ def build_demo_tasks(
     return tasks, base_context_id
 
 
-def _stable_task_output(record: Any) -> Any:
-    if record is None or record.result is None:
+def _stable_task_output(result: dict[str, Any] | None) -> Any:
+    if result is None:
         return None
-    output = record.result.get("output")
+    output = result.get("output")
     if output is not None:
         return output
     return {
         key: value
-        for key, value in record.result.items()
+        for key, value in result.items()
         if key not in {"worker_pid"}
     }
 
@@ -191,16 +191,34 @@ def run_demo(
                 "role": record.task.role,
                 "state": record.task.state.value,
                 "retry_count": record.task.retry_count,
-                "result": record.result,
+                "result": runtime.completed_results.get(
+                    record.task.task_id,
+                    record.result,
+                ),
                 "error": record.error,
             }
             for record in records
             if record is not None
         ]
-        reporter_record = store.get_record(f"{prefix}-reporter")
-        if reporter_record is None or reporter_record.result is None:
-            raise RuntimeError("demo reporter result is missing")
-        report = reporter_record.result.get("output")
+        reporter_id = f"{prefix}-reporter"
+        reporter_result = runtime.completed_results.get(reporter_id)
+        if reporter_result is None:
+            reporter_record = store.get_record(reporter_id)
+            reporter_result = reporter_record.result if reporter_record else None
+        if reporter_result is None:
+            states = {
+                item["role"]: (
+                    item["state"]
+                    if not item["error"]
+                    else f"{item['state']}: {item['error']}"
+                )
+                for item in task_outputs
+            }
+            raise RuntimeError(
+                "demo reporter result is missing; "
+                f"summary={summary}; states={states}"
+            )
+        report = reporter_result.get("output")
         if not isinstance(report, dict):
             raise RuntimeError("demo reporter output is not a JSON object")
 
@@ -217,9 +235,7 @@ def run_demo(
                 {
                     "role": item["role"],
                     "state": item["state"],
-                    "output": _stable_task_output(
-                        store.get_record(item["task_id"])
-                    ),
+                    "output": _stable_task_output(item["result"]),
                 }
                 for item in task_outputs
             ],

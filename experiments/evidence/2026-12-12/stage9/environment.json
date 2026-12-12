@@ -1,0 +1,21 @@
+{
+  "captured_at": "2026-12-12T22:13:36.463468+00:00",
+  "hostname": "localhost.localdomain",
+  "platform": "Linux-6.6.0-28.0.0.34.oe2403.x86_64-x86_64-with-glibc2.38",
+  "kernel": "6.6.0-28.0.0.34.oe2403.x86_64",
+  "machine": "x86_64",
+  "os_release": {
+    "NAME": "openEuler",
+    "VERSION": "24.03 (LTS)",
+    "ID": "openEuler",
+    "VERSION_ID": "24.03",
+    "PRETTY_NAME": "openEuler 24.03 (LTS)",
+    "ANSI_COLOR": "0;31"
+  },
+  "python": "3.11.6 (main, May 23 2024, 21:04:46) [GCC 12.3.1 (openEuler 12.3.1-30.oe2403)]",
+  "python_executable": "/usr/bin/python3",
+  "sqlite": "3.42.0",
+  "python_hash_seed": "0",
+  "cgroup_v2": true,
+  "cgroup_controllers": "cpuset cpu io memory hugetlb pids rdma misc"
+}

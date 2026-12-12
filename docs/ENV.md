@@ -73,8 +73,8 @@ experiments/evidence/2026-12-03/kali-linux/
 Python: 3.11.18
 SQLite: 3.53.1
 OS: Windows 11 Home, build 26200
-Runtime: AegisRT v0.6.0
-Tests: 63 passed
+Runtime: AegisRT v0.7.0
+Tests: 68 passed
 DAG concurrency: max_running=4 observed
 Checkpoint: kill at step 3, resume at step 2, checkpoint 4
 Effect journal: duplicate tool execution avoided on replay

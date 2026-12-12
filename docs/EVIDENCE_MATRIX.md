@@ -1,6 +1,6 @@
 # Competition Evidence Matrix
 
-Status: v0.6 complete demo, 2026-12-09.
+Status: v0.7 repeated experiments, 2026-12-12.
 
 | Requirement | Code | Test / experiment | Demo evidence | Status |
 |---|---|---|---|---|
@@ -16,7 +16,7 @@ Status: v0.6 complete demo, 2026-12-09.
 
 ## Evidence paths
 
-- Tests: `tests/` (63 tests).
+- Tests: `tests/` (68 tests).
 - Trace: `runtime-trace.jsonl`, `demo-trace.jsonl`, or `--trace` output.
 - Experiments: `experiments/evidence/2026-12-03/continued/summary.csv` and
   `experiments.jsonl`.
@@ -24,6 +24,9 @@ Status: v0.6 complete demo, 2026-12-09.
   `experiments/evidence/2026-12-08/openeuler-24.03/`.
 - Complete demo: `experiments/evidence/2026-12-09/demo/` and
   `experiments/evidence/2026-12-09/openeuler-demo/`.
+- Repeated experiments: `experiments/evidence/2026-12-12/stage9/`.
+- Clean-check evidence: `experiments/evidence/2026-12-12/clean-check/`.
+- Submission scan: `experiments/evidence/2026-12-12/submission-check/`.
 - Interfaces: `docs/INTERFACES.md`.
 - Architecture: `docs/ARCHITECTURE.md`.
 

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="360" viewBox="0 0 900 360">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="80" y="36" font-family="Arial" font-size="20" font-weight="700" fill="#0f172a">Context logical vs physical bytes</text>
+<text x="80" y="58" font-family="Arial" font-size="12" fill="#475569">Median (dark) and nearest-rank P95 (light), bytes</text>
+<line x1="80" y1="72" x2="80" y2="296" stroke="#94a3b8"/>
+<line x1="80" y1="296" x2="860" y2="296" stroke="#94a3b8"/>
+<rect x="221.00" y="72.00" width="54.00" height="224.00" fill="#7c3aed"/>
+<rect x="279.00" y="72.00" width="54.00" height="224.00" fill="#7c3aed" opacity="0.35"/>
+<text x="275.00" y="320" text-anchor="middle" font-family="Arial" font-size="13" fill="#0f172a">Logical</text>
+<text x="221.00" y="65.00" text-anchor="middle" font-family="Arial" font-size="11" fill="#0f172a">7.105e+04</text>
+<text x="333.00" y="65.00" text-anchor="middle" font-family="Arial" font-size="11" fill="#475569">7.105e+04</text>
+<rect x="611.00" y="294.79" width="54.00" height="1.21" fill="#7c3aed"/>
+<rect x="669.00" y="294.79" width="54.00" height="1.21" fill="#7c3aed" opacity="0.35"/>
+<text x="665.00" y="320" text-anchor="middle" font-family="Arial" font-size="13" fill="#0f172a">Physical</text>
+<text x="611.00" y="287.79" text-anchor="middle" font-family="Arial" font-size="11" fill="#0f172a">385</text>
+<text x="723.00" y="287.79" text-anchor="middle" font-family="Arial" font-size="11" fill="#475569">385</text>
+</svg>

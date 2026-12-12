@@ -39,3 +39,14 @@ including the generated repository patch, real test outcome, and JSONL traces:
 - `experiments/evidence/2026-12-09/demo/summary.json`
 - `experiments/evidence/2026-12-09/demo/diff.patch`
 - baseline and crash JSONL traces
+
+## 2026-12-12 repeated experiments
+
+```bash
+PYTHONHASHSEED=0 python scripts/run_experiment_suite.py --runs 5
+python scripts/verify_experiment_evidence.py
+```
+
+Outputs are under `experiments/evidence/2026-12-12/stage9/` and include
+`runs.jsonl`, `aggregated.csv`, `environment.json`, `verification.json`, raw
+per-run directories, and SVG charts.
